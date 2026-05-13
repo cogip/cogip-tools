@@ -31,11 +31,10 @@ Avoidance::Avoidance(const std::string& name):
     table_limits_(shared_memory_.getTableLimits()),
     is_avoidance_computed_(false)
 {
-    // table limits margin is the half of the max robot size,
-    // increase of the bounding box margin to not touch the borders during rotations.
+    // Half of the max robot size, so it can rotate along a border, plus the table margin (mm)
     table_limits_margin_ = (
-        std::max(shared_memory_properties_.robot_length, shared_memory_properties_.robot_width)
-        / (2 - shared_memory_properties_.obstacle_bb_margin)
+        std::max(shared_memory_properties_.robot_length, shared_memory_properties_.robot_width) / 2.0
+        + shared_memory_properties_.table_margin
     );
 }
 

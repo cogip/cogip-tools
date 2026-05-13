@@ -45,6 +45,10 @@ Options:
                                   env var: PLANNER_OBSTACLE_BB_VERTICES
                                   default: 6
 
+  --table-margin INTEGER          Extra margin from the table limits, on top of the robot half-size (mm)
+                                  env var: PLANNER_TABLE_MARGIN
+                                  default: 0
+
   --obstacle-updater-interval FLOAT
                                   Interval between each obstacles list update (in seconds)
                                   env var: PLANNER_OBSTACLE_UPDATER_INTERVAL
