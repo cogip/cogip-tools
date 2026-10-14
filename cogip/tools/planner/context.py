@@ -57,6 +57,7 @@ class GameContext:
         self.front_crates = [None, None, None, None]
         self.back_crates = [None, None, None, None]
         self.create_artifacts()
+        self.create_ninja_areas()
         self.create_fixed_obstacles()
         self.create_actuators_states()
 
@@ -161,6 +162,7 @@ class GameContext:
             length=600,
             width=450,
             id=FixedObstacleID.OppositeNest,
+            enabled=self.shared_properties.robot_id == 2,
         )
 
         # Table
@@ -169,7 +171,7 @@ class GameContext:
             y=0 if self.shared_properties.table == TableEnum.Game else -750,
             O=0,
             length=3000 if self.shared_properties.table == TableEnum.Game else 1500,
-            width=1550 if self.shared_properties.table == TableEnum.Game else 550,
+            width=1510 if self.shared_properties.table == TableEnum.Game else 510,
             id=FixedObstacleID.Table,
             enabled=self.shared_properties.robot_id == 2,
         )
@@ -183,6 +185,62 @@ class GameContext:
             width=200,
             id=FixedObstacleID.CratesFromGranary,
             enabled=self.shared_properties.robot_id == 1 and self.shared_properties.table == TableEnum.Game,
+        )
+
+    def create_ninja_areas(self):
+        # Area 1
+        self.collection_areas[CollectionAreaID.NinjaArea1] = CollectionArea(
+            x=725,
+            y=-400,
+            O=0,
+            id=CollectionAreaID.NinjaArea1,
+            length=150,
+            width=100,
+            enabled=self.shared_properties.robot_id == 2,
+        )
+
+        # Area 2
+        self.collection_areas[CollectionAreaID.NinjaArea2] = CollectionArea(
+            x=820,
+            y=-200,
+            O=0,
+            id=CollectionAreaID.NinjaArea2,
+            length=140,
+            width=100,
+            enabled=self.shared_properties.robot_id == 2,
+        )
+
+        # Deposit
+        self.collection_areas[CollectionAreaID.NinjaDeposit] = CollectionArea(
+            x=675,
+            y=-250,
+            O=0,
+            id=CollectionAreaID.NinjaDeposit,
+            length=160,
+            width=200,
+            enabled=False,
+        )
+
+        # Drop zone
+        self.collection_areas[CollectionAreaID.NinjaDropZone] = CollectionArea(
+            x=675,
+            y=-700,
+            O=0,
+            id=CollectionAreaID.NinjaDropZone,
+            length=150,
+            width=100,
+            enabled=False,
+        )
+
+        # Crates zone
+        self.collection_areas[CollectionAreaID.NinjaCratesZone] = CollectionArea(
+            x=675,
+            y=-790,
+            O=0,
+            id=CollectionAreaID.NinjaCratesZone,
+            length=150,
+            width=150,
+            enabled=False,
         )
 
     def create_actuators_states(self):
