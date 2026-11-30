@@ -8,6 +8,15 @@ class FixedObstacleID(IntEnum):
     Enum to identify fixed obstacles.
     """
 
+    # Obstacles always available for test actions
+    Test1 = auto()
+    Test2 = auto()
+    Test3 = auto()
+    Test4 = auto()
+    Test5 = auto()
+    Test7 = auto()
+    Test8 = auto()
+    Test9 = auto()
     Granary = auto()
     Nest = auto()
     OppositeNest = auto()
