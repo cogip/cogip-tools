@@ -1,6 +1,6 @@
 from enum import IntEnum, auto
 
-from .models import Pose, Vertex
+from .models import Pose
 
 
 class FixedObstacleID(IntEnum):
@@ -8,6 +8,15 @@ class FixedObstacleID(IntEnum):
     Enum to identify fixed obstacles.
     """
 
+    # Obstacles always available for test actions
+    Test1 = auto()
+    Test2 = auto()
+    Test3 = auto()
+    Test4 = auto()
+    Test5 = auto()
+    Test7 = auto()
+    Test8 = auto()
+    Test9 = auto()
     Granary = auto()
     Nest = auto()
     OppositeNest = auto()
@@ -15,7 +24,7 @@ class FixedObstacleID(IntEnum):
     CratesFromGranary = auto()
 
 
-class FixedObstacle(Vertex):
+class FixedObstacle(Pose):
     """
     Model for fixed obstacles.
     """

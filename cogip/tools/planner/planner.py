@@ -30,6 +30,7 @@ from cogip.cpp.libraries.models import PoseOrderList as SharedPoseOrderList
 from cogip.cpp.libraries.obstacles import ObstacleCircleList as SharedObstacleCircleList
 from cogip.cpp.libraries.obstacles import ObstacleRectangleList as SharedObstacleRectangleList
 from cogip.cpp.libraries.shared_memory import LockName, SharedMemory, SharedProperties, WritePriorityLock
+from cogip.models import Camp
 from cogip.models.actuators import ActuatorState
 from cogip.tools.copilot.controller import ControllerEnum
 from cogip.utils.asyncloop import AsyncLoop
@@ -37,7 +38,6 @@ from . import actuators, cameras, logger, pose, sio_events
 from .actions import StrategyEnum, action, strategy, strategy_classes
 from .avoidance.avoidance import AvoidanceStrategy
 from .avoidance.process import avoidance_process
-from .camp import Camp
 from .context import GameContext
 from .event_manager import EventManager
 from .properties import properties_schema
@@ -307,7 +307,7 @@ class Planner:
         Get the current pose of the robot.
         """
         pose = self.shared_pose_current_buffer.last
-        return models.Pose(x=pose.x, y=pose.y, O=pose.angle)
+        return models.Pose(x=pose.x, y=pose.y, O=pose.angle, mirrored=True)
 
     async def start(self):
         """
@@ -594,7 +594,7 @@ class Planner:
                         self.shared_rectangle_obstacles.append(
                             x=collection_area.x,
                             y=collection_area.y,
-                            angle=collection_area.O,
+                            angle=collection_area.O or 0,
                             length_x=collection_area.length + self.shared_properties.robot_width,
                             length_y=collection_area.width + self.shared_properties.robot_width,
                             bounding_box_margin=margin,
@@ -608,7 +608,7 @@ class Planner:
                         self.shared_rectangle_obstacles.append(
                             x=pantry.x,
                             y=pantry.y,
-                            angle=pantry.O,
+                            angle=pantry.O or 0,
                             length_x=pantry.length + self.shared_properties.robot_width,
                             length_y=pantry.width + self.shared_properties.robot_width,
                             bounding_box_margin=margin,
@@ -624,7 +624,7 @@ class Planner:
                     self.shared_rectangle_obstacles.append(
                         x=fixed_obstacle.x,
                         y=fixed_obstacle.y,
-                        angle=0,
+                        angle=fixed_obstacle.O or 0,
                         length_x=fixed_obstacle.width + self.shared_properties.robot_width,
                         length_y=fixed_obstacle.length + self.shared_properties.robot_width,
                         bounding_box_margin=margin,
