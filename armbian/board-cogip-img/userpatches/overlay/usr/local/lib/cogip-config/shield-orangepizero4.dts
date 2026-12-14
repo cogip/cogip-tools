@@ -1,0 +1,92 @@
+/*
+ * COGIP shield for the Orange Pi Zero 4 (hardware/orange-pi-zero-4-shield),
+ * vendor kernel 6.6 (sun60iw2). Compiled with plain dtc (no cpp), hence the
+ * numeric constants.
+ *
+ *   twi0 (PB2 SCL / PB3 SDA, header 5/3) : PCF8523 RTC @0x68, J10 connector
+ *   spi3 (PE1 SCLK / PE2 MOSI / PE3 MISO / PE0 CS, header 23/19/21/24)
+ *        : MCP2518FD CAN-FD controller, 20 MHz crystal, INT on PB4 (header 31)
+ */
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			cogip_mcp_osc: cogip-mcp-osc {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <20000000>;
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&twi0>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			/* RTC_INT_N (PE4) is deliberately not described: the RTC must
+			 * probe even if that interrupt line cannot be mapped. */
+			rtc@68 {
+				compatible = "nxp,pcf8523";
+				reg = <0x68>;
+			};
+		};
+	};
+
+	/* The vendor spi3 pin group also claims PE4, which the shield wires to
+	 * RTC_INT_N. Use a group restricted to the four pins really used. */
+	fragment@2 {
+		target = <&pio>;
+		__overlay__ {
+			cogip_spi3_pins: cogip-spi3-pins {
+				pins = "PE0", "PE1", "PE2", "PE3";
+				function = "spi3";
+			};
+
+			cogip_spi3_sleep: cogip-spi3-sleep {
+				pins = "PE0", "PE1", "PE2", "PE3";
+				function = "gpio_in";
+			};
+		};
+	};
+
+	fragment@3 {
+		target = <&spi3>;
+		__overlay__ {
+			pinctrl-names = "default", "sleep";
+			pinctrl-0 = <&cogip_spi3_pins>;
+			pinctrl-1 = <&cogip_spi3_sleep>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+			sunxi,spi-num-cs = <1>;
+			status = "okay";
+
+			/* Generic spidev nodes of the vendor DTS: CS0 goes to the CAN
+			 * controller, CS1 (PE4) is not a chip select here. */
+			spidev@0 {
+				reg = <0>;
+				status = "disabled";
+			};
+
+			spidev@1 {
+				reg = <1>;
+				status = "disabled";
+			};
+
+			can@0 {
+				compatible = "microchip,mcp2518fd";
+				reg = <0>;
+				clocks = <&cogip_mcp_osc>;
+				interrupt-parent = <&pio>;
+				/* bank PB = 1, pin 4, IRQ_TYPE_LEVEL_LOW = 8 */
+				interrupts = <1 4 8>;
+				spi-max-frequency = <10000000>;
+			};
+		};
+	};
+};

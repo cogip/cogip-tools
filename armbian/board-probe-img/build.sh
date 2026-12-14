@@ -16,6 +16,12 @@ BOARD="${BOARD:-rpi4b}"           # override for other boards, e.g. BOARD=rock-5
 BRANCH="${BRANCH:-current}"       # vendor/stable Armbian kernel
 RELEASE="${RELEASE:-trixie}"
 CONFIG_NAME="cogip-board-probe-${BOARD}"
+# COGIP shield: a board that has a shield overlay in board-cogip-img also gets
+# its kernel drivers, that overlay and can0, all reused from there as is.
+COGIP_IMG="${SCRIPT_DIR}/../board-cogip-img"
+BOARD_FRAGMENT="${COGIP_IMG}/customize.d/board-${BOARD}.sh"
+SHIELD_DTS="${COGIP_IMG}/userpatches/overlay/usr/local/lib/cogip-config/shield-${BOARD}.dts"
+CAN_NETWORK="${COGIP_IMG}/userpatches/overlay/etc/systemd/network/00-can0.network"
 
 # armbian/build checkout, kept next to the cogip-tools repo by default.
 ARMBIAN_BUILD_DIR="${ARMBIAN_BUILD_DIR:-${SCRIPT_DIR}/../../../armbian-build}"
@@ -47,6 +53,20 @@ cp "${SCRIPT_DIR}/userpatches/customize-image.sh" "${UP}/customize-image.sh"
 cp -r "${SCRIPT_DIR}/userpatches/overlay/." "${UP}/overlay/"
 cp "${SCRIPT_DIR}/check-hw.sh" "${UP}/overlay/usr/local/sbin/cogip-check-hw.sh"
 chmod +x "${UP}/customize-image.sh" "${UP}/overlay/usr/local/sbin/cogip-check-hw.sh"
+
+# Shield bring-up. The userpatches dir is reused across builds and boards, so
+# drop what a previous build staged before deciding for this board.
+rm -rf "${UP}/overlay/usr/local/lib/cogip-config"
+rm -f "${UP}/overlay/etc/systemd/network/00-can0.network"
+if [ -f "${SHIELD_DTS}" ]; then
+    # Appending the board fragment registers its Armbian hooks (kernel config +
+    # overlay install), same mechanism as board-cogip-img/lib/build-base.sh.
+    cat "${BOARD_FRAGMENT}" >> "${UP}/config-${CONFIG_NAME}.conf"
+    mkdir -p "${UP}/overlay/usr/local/lib/cogip-config"
+    cp "${SHIELD_DTS}" "${UP}/overlay/usr/local/lib/cogip-config/"
+    cp "${CAN_NETWORK}" "${UP}/overlay/etc/systemd/network/"
+    echo "Shield staged: kernel drivers + overlay $(basename "${SHIELD_DTS}") + can0."
+fi
 
 # Optional Wi-Fi: drop a filled wpa_supplicant-wlan0.conf next to this script
 # (gitignored, holds the passphrase) and it gets baked + enabled.

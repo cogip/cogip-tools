@@ -75,6 +75,34 @@ systemctl is-enabled wpa_supplicant@wlan0.service 2>&1
 systemctl is-active wpa_supplicant@wlan0.service 2>&1
 dmesg 2>/dev/null | grep -iE 'aic|wlan|cfg80211|brcmfmac|firmware' | tail -30
 
+# Only on boards built with a COGIP shield overlay.
+if [ -e /boot/overlay-user/cogip-shield.dtbo ]; then
+    section "COGIP shield"
+    grep -E '^(overlays|user_overlays)=' /boot/armbianEnv.txt 2>/dev/null
+    echo "--- kernel messages ---"
+    dmesg 2>/dev/null | grep -iE 'mcp251|pcf8523|spi3|2543000|twi0|2510000|overlay|rtc' | tail -40
+    echo "--- I2C (twi0 = 2510000) ---"
+    bus=$(i2cdetect -l 2>/dev/null | grep -i '2510000' | cut -f1 | sed 's/i2c-//')
+    if [ -n "${bus}" ]; then
+        echo "twi0 is i2c-${bus} (expect UU at 0x68 = RTC bound, 3c = OLED if plugged)"
+        i2cdetect -y "${bus}" 2>&1
+    else
+        echo "twi0 adapter not found (overlay not applied?)"
+    fi
+    echo "--- RTC ---"
+    for r in /sys/class/rtc/rtc*; do
+        [ -e "$r" ] && echo "$(basename "$r"): $(cat "$r/name" 2>/dev/null) time=$(cat "$r/date" 2>/dev/null) $(cat "$r/time" 2>/dev/null)"
+    done
+    ls /sys/class/rtc/ 2>/dev/null | grep -q . || echo "no RTC device"
+    echo "--- SPI devices ---"
+    for d in /sys/bus/spi/devices/*; do
+        [ -e "$d" ] && echo "$(basename "$d"): modalias=$(cat "$d/modalias" 2>/dev/null) driver=$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null)"
+    done
+    echo "--- CAN ---"
+    ip -details -statistics link show can0 2>&1
+    echo
+fi
+
 section "GPIO"
 if command -v gpiodetect >/dev/null; then gpiodetect 2>/dev/null; fi
 ls -1 /sys/bus/gpio/devices/ 2>/dev/null || echo "no gpio devices"
