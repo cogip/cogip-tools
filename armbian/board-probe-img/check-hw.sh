@@ -8,7 +8,7 @@ OUT="${1:-/dev/stdout}"
 exec > "${OUT}" 2>&1
 
 # Kernel config options worth knowing about, controller drivers included.
-CFG='CONFIG_CAN|CONFIG_I2C|CONFIG_SPI|CONFIG_GPIO|CONFIG_PINCTRL|CONFIG_SERIAL_|CONFIG_VIDEO|MCP251|SLCAN|GS_USB|SPIDEV|I2C_CHARDEV'
+CFG='CONFIG_CAN|CONFIG_I2C|CONFIG_SPI|CONFIG_GPIO|CONFIG_PINCTRL|CONFIG_SERIAL_|CONFIG_VIDEO|MCP251|SLCAN|GS_USB|SPIDEV|I2C_CHARDEV|RTC_DRV_PCF8523'
 
 section() { echo; echo "===== $1 ====="; }
 
@@ -32,7 +32,7 @@ lsmod | grep -iE 'can|mcp25|slcan|gs_usb|spi|spidev|i2c|gpio|pinctrl|v4l|video|u
 
 section "modules available to load (modinfo)"
 for m in can can_raw can_bcm mcp251x mcp251xfd slcan gs_usb vcan \
-         i2c-dev spidev v4l2-common; do
+         i2c-dev spidev rtc-pcf8523 v4l2-common; do
     if modinfo "$m" >/dev/null 2>&1; then echo "available: $m"; else echo "MISSING : $m"; fi
 done
 
@@ -48,8 +48,8 @@ for d in /boot/firmware/overlays /boot/overlays /boot/dtb/*/overlay \
 done
 
 section "device nodes"
-for pat in '/dev/i2c-*' '/dev/spidev*' '/dev/ttyAMA*' '/dev/ttyS*' \
-           '/dev/ttyUSB*' '/dev/ttyACM*' '/dev/video*'; do
+for pat in '/dev/i2c-*' '/dev/spidev*' '/dev/ttyAMA*' '/dev/ttyS*' '/dev/ttyAS*' \
+           '/dev/ttyUSB*' '/dev/ttyACM*' '/dev/video*' '/dev/rtc*'; do
     # shellcheck disable=SC2086
     ls -ld $pat 2>/dev/null || echo "none: $pat"
 done
@@ -65,12 +65,24 @@ ls -1 /sys/bus/spi/devices/ 2>/dev/null || true
 section "CAN interfaces"
 ip -details -brief link show type can 2>/dev/null || echo "no CAN netdev (expected until controller driver + DT are active)"
 
+section "Wi-Fi"
+ip -brief link show 2>/dev/null
+for r in /sys/class/rfkill/*; do
+    [ -e "$r" ] && echo "$(basename "$r"): type=$(cat "$r/type") name=$(cat "$r/name") soft=$(cat "$r/soft") hard=$(cat "$r/hard")"
+done
+ls -d /lib/firmware/aic8800* /lib/firmware/brcm /lib/firmware/rtw8* 2>/dev/null || echo "no known Wi-Fi firmware dir"
+systemctl is-enabled wpa_supplicant@wlan0.service 2>&1
+systemctl is-active wpa_supplicant@wlan0.service 2>&1
+dmesg 2>/dev/null | grep -iE 'aic|wlan|cfg80211|brcmfmac|firmware' | tail -30
+
 section "GPIO"
 if command -v gpiodetect >/dev/null; then gpiodetect 2>/dev/null; fi
 ls -1 /sys/bus/gpio/devices/ 2>/dev/null || echo "no gpio devices"
 for c in /sys/class/gpio/gpiochip*; do
     [ -e "$c" ] && echo "$(basename "$c"): $(cat "$c/label" 2>/dev/null) ($(cat "$c/ngpio" 2>/dev/null) lines)"
 done
+# Per-line view: gives the line offset of each SoC pin and who already owns it.
+if command -v gpioinfo >/dev/null; then echo "--- gpioinfo ---"; gpioinfo 2>/dev/null; fi
 
 section "DONE"
 echo "Report: ${OUT}"

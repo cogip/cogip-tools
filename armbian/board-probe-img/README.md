@@ -7,8 +7,9 @@ GPIO. This decides, per board, what is ready as modules/overlays vs what (if
 anything) needs a kernel change, before porting any COGIP customization.
 
 The image is deliberately minimal (`BUILD_MINIMAL=yes`, no desktop). Only a few
-small, on-topic probe tools are installed (`i2c-tools`, `gpiod`, `can-utils`);
-the probe still falls back to `/sys` when a tool is missing.
+small, on-topic tools are installed: `i2c-tools`, `gpiod` and `can-utils` for
+the probe (which still falls back to `/sys` when a tool is missing), and
+`wpasupplicant` and `iw` for the optional Wi-Fi.
 
 ## 1. Build
 
@@ -76,5 +77,26 @@ Note: Armbian's `armbian_first_run.txt` no longer configures the network (its
 - kernel config for CAN / I2C / SPI / UART / camera / GPIO (`/proc/config.gz`)
 - loaded modules + which of the key drivers are loadable (`modinfo`)
 - boot config and device-tree overlay dirs present
-- device nodes (`/dev/i2c-*`, `/dev/spidev*`, UARTs, `/dev/video*`)
-- I2C/SPI/GPIO via `/sys`, CAN netdevs via `ip`
+- device nodes (`/dev/i2c-*`, `/dev/spidev*`, UARTs, `/dev/video*`, `/dev/rtc*`)
+- I2C/SPI/GPIO via `/sys`, CAN netdevs via `ip`, per-line `gpioinfo`
+- Wi-Fi: interfaces, rfkill, firmware dirs, `wpa_supplicant@wlan0` state
+
+## Orange Pi Zero 4
+
+Allwinner A733 board. Its board config only exists on Armbian
+`main` (not in the `v26.08` release pinned by `board-cogip-img`) and only with
+the vendor kernel. This script never switches an existing checkout, so use a
+separate one:
+
+```sh
+BOARD=orangepizero4 BRANCH=vendor ARMBIAN_REF=main \
+ARMBIAN_BUILD_DIR=$HOME/armbian-build-main ./build.sh
+```
+
+The build also runs on macOS (Apple Silicon, Docker Desktop): Armbian then
+needs `brew install bash coreutils git` and a checkout under the home
+directory, hence `$HOME` above.
+
+This board has a single partition: the report is in `/boot` of the rootfs
+(ext4), not on a FAT boot partition. The serial console is `ttyS0` (115200) on
+the 3-pin debug header.

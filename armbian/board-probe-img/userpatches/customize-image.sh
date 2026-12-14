@@ -21,7 +21,9 @@ ROOT_PASSWORD="${COGIP_ROOT_PASSWORD:-cogip}"
 # probe still falls back to /sys when a tool is absent, but these make the
 # report complete and they are tiny.
 apt-get update
-apt-get install -y --no-install-recommends i2c-tools gpiod can-utils
+# wpasupplicant + iw: not guaranteed on a minimal image, and without them the
+# 'systemctl enable wpa_supplicant@wlan0 || true' below fails silently.
+apt-get install -y --no-install-recommends i2c-tools gpiod can-utils wpasupplicant iw
 apt-get clean
 
 # Root-only: set its password and skip Armbian's interactive firstlogin wizard
