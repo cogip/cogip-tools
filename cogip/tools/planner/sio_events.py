@@ -8,6 +8,7 @@ from pydantic import TypeAdapter, ValidationError
 from cogip.models.actuators import ActuatorState
 from cogip.models.artifacts import FixedObstacleID
 from . import logger
+from .gpio import MockInputLine
 from .menu import (
     cameras_menu,
     menu,
@@ -108,12 +109,9 @@ class SioEvents(socketio.AsyncClientNamespace):
         Signal received from the Monitor when the starter state changes in emulation mode.
         """
         logger.info(f"[SIO] Starter changed: {pushed}")
-        if not self.planner.virtual:
+        if not self.planner.virtual or not isinstance(self.planner.starter, MockInputLine):
             return
-        if pushed:
-            self.planner.starter.pin.drive_low()
-        else:
-            self.planner.starter.pin.drive_high()
+        self.planner.starter.set_pressed(pushed)
 
     async def on_reset(self):
         """

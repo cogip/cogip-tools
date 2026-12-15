@@ -120,45 +120,45 @@ def main_opt(
         ),
     ] = properties["path_refresh_interval"]["default"],
     starter_pin: Annotated[
-        Optional[int],  # noqa
+        Optional[str],  # noqa
         typer.Option(
-            help="GPIO pin connected to the starter",
+            help="GPIO line name (or Pi BCM number) connected to the starter",
             envvar="PLANNER_STARTER_PIN",
         ),
     ] = None,
     led_red_pin: Annotated[
-        Optional[int],  # noqa
+        Optional[str],  # noqa
         typer.Option(
             "-lr",
             "--led-red-pin",
-            help="GPIO pin connected to the red LED",
+            help="GPIO line name (or Pi BCM number) connected to the red LED",
             envvar="PLANNER_LED_RED_PIN",
         ),
     ] = None,
     led_green_pin: Annotated[
-        Optional[int],  # noqa
+        Optional[str],  # noqa
         typer.Option(
             "-lg",
             "--led-green-pin",
-            help="GPIO pin connected to the green LED",
+            help="GPIO line name (or Pi BCM number) connected to the green LED",
             envvar="PLANNER_LED_GREEN_PIN",
         ),
     ] = None,
     led_blue_pin: Annotated[
-        Optional[int],  # noqa
+        Optional[str],  # noqa
         typer.Option(
             "-lb",
             "--led-blue-pin",
-            help="GPIO pin connected to the blue LED",
+            help="GPIO line name (or Pi BCM number) connected to the blue LED",
             envvar="PLANNER_LED_BLUE_PIN",
         ),
     ] = None,
     flag_motor_pin: Annotated[
-        Optional[int],  # noqa
+        Optional[str],  # noqa
         typer.Option(
             "-fm",
             "--flag-motor-pin",
-            help="GPIO pin connected to flag motor",
+            help="GPIO line name (or Pi BCM number) connected to flag motor",
             envvar="PLANNER_FLAG_MOTOR_PIN",
         ),
     ] = None,

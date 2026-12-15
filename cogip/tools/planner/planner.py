@@ -14,8 +14,6 @@ from unittest.mock import Mock
 
 import socketio
 from colorzero import Color
-from gpiozero import RGBLED, Button, OutputDevice
-from gpiozero.pins.mock import MockFactory
 from luma.core.interface.serial import i2c
 from luma.core.render import canvas
 from luma.oled.device import sh1106
@@ -40,6 +38,7 @@ from .avoidance.avoidance import AvoidanceStrategy
 from .avoidance.process import avoidance_process
 from .context import GameContext
 from .event_manager import EventManager
+from .gpio import InputLine, MockInputLine, OutputLine, RGBLine
 from .properties import properties_schema
 from .scservos import SCServoEnum, SCServos
 from .start_positions import StartPositionEnum, StartPositions
@@ -64,11 +63,11 @@ class Planner:
         table_margin: int,
         obstacle_updater_interval: float,
         path_refresh_interval: float,
-        starter_pin: int | None,
-        led_red_pin: int | None,
-        led_green_pin: int | None,
-        led_blue_pin: int | None,
-        flag_motor_pin: int | None,
+        starter_pin: str | None,
+        led_red_pin: str | None,
+        led_green_pin: str | None,
+        led_blue_pin: str | None,
+        flag_motor_pin: str | None,
         oled_bus: int | None,
         oled_address: int | None,
         bypass_detector: bool,
@@ -96,11 +95,11 @@ class Planner:
             table_margin: Extra margin from the table limits, on top of the robot half-size (mm)
             obstacle_updater_interval: Interval between each send of obstacles to dashboards (in seconds)
             path_refresh_interval: Interval between each update of robot paths (in seconds)
-            starter_pin: GPIO pin connected to the starter
-            led_red_pin: GPIO pin connected to the red LED
-            led_green_pin: GPIO pin connected to the green LED
-            led_blue_pin: GPIO pin connected to the blue LED
-            flag_motor_pin: GPIO pin connected to the flag motor
+            starter_pin: GPIO line name (or Pi BCM number) connected to the starter
+            led_red_pin: GPIO line name (or Pi BCM number) connected to the red LED
+            led_green_pin: GPIO line name (or Pi BCM number) connected to the green LED
+            led_blue_pin: GPIO line name (or Pi BCM number) connected to the blue LED
+            flag_motor_pin: GPIO line name (or Pi BCM number) connected to the flag motor
             oled_bus: PAMI OLED display i2c bus
             oled_address: PAMI OLED display i2c address
             bypass_detector: Use perfect obstacles from monitor instead of detected obstacles by Lidar
@@ -202,22 +201,14 @@ class Planner:
         self.avoidance_process: Process | None = None
 
         if starter_pin:
-            self.starter = Button(
-                starter_pin,
-                pull_up=False,
-                bounce_time=None,
-            )
+            self.starter = InputLine(starter_pin, pull_up=False)
         else:
-            self.starter = Button(
-                17,
-                pull_up=True,
-                pin_factory=MockFactory(),
-            )
+            self.starter = MockInputLine()
         self.starter.when_activated = partial(self.starter_changed_callback, True)
         self.starter.when_deactivated = partial(self.starter_changed_callback, False)
 
         if led_red_pin and led_green_pin and led_blue_pin:
-            self.led = RGBLED(
+            self.led = RGBLine(
                 led_red_pin,
                 led_green_pin,
                 led_blue_pin,
@@ -227,7 +218,7 @@ class Planner:
             self.led = Mock()
 
         if flag_motor_pin:
-            self.flag_motor = OutputDevice(flag_motor_pin)
+            self.flag_motor = OutputLine(flag_motor_pin)
         else:
             self.flag_motor = Mock()
 

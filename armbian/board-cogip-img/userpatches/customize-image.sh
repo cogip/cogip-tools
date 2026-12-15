@@ -146,25 +146,6 @@ apt-get purge -y --auto-remove network-manager cloud-init apparmor avahi-daemon 
 # Pi bootloader); harmless if the package is absent.
 [ -n "${BOARD_PURGE_PACKAGES}" ] && apt-get purge -y --auto-remove ${BOARD_PURGE_PACKAGES} 2>/dev/null || true
 
-# The PyPI `lgpio` wheel links the system liblgpio (it does NOT bundle it), and
-# liblgpio-dev is an RPi OS package absent from Debian (bookworm and trixie). So
-# build the lg library from source into /usr/local (install also drops the
-# `liblgpio.so` dev symlink + runs ldconfig); its optional python bits are
-# non-fatal. LIBRARY_PATH/C_INCLUDE_PATH let the wheel find it at build time.
-curl -fsSL -o /tmp/lg.tar.gz https://github.com/joan2937/lg/archive/refs/heads/master.tar.gz
-mkdir -p /tmp/lg && tar -xzf /tmp/lg.tar.gz -C /tmp/lg --strip-components=1
-# Build + install only the liblgpio C library (not rgpiod/rgs/docs; `make
-# install` is avoided because it also runs the lg python bindings' setup.py,
-# which we do not use and which needs setuptools).
-make -C /tmp/lg liblgpio.so
-install -m 0644 /tmp/lg/lgpio.h /usr/local/include/
-install -m 0755 /tmp/lg/liblgpio.so.1 /usr/local/lib/
-ln -sf liblgpio.so.1 /usr/local/lib/liblgpio.so
-ldconfig
-rm -rf /tmp/lg /tmp/lg.tar.gz
-export LIBRARY_PATH="/usr/local/lib:${LIBRARY_PATH:-}"
-export C_INCLUDE_PATH="/usr/local/include:${C_INCLUDE_PATH:-}"
-
 # COGIP Python app: uv + venv + install the cogip tools into /opt. build.sh
 # staged the project there (pyproject/uv.lock/.python-version/CMakeLists/cogip).
 # HEAVY: builds the cogip.cpp C++ wheel inside the image (qemu aarch64), slow.
