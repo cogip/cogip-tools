@@ -136,6 +136,8 @@ Step 2 (COGIP app, headless):
 - Service units staged but NOT enabled (step 3 enables per target):
   `cogip-server/dashboard/planner/copilot/detector/mcu-logger`, `openocd`.
 - `systemd-resolved` + `rsyslog` enabled.
+- Robot-internal Ethernet: `eth0` is the fixed `192.168.3.1/24` (no gateway), the
+  link to the MCU board; the beacon keeps its own `00-eth0.network`.
 
 ## Why a build hook for config.txt
 

@@ -1,5 +1,12 @@
+# Robot-internal wired link to the MCU board (H5 Ethernet): the SBC is the
+# fixed 192.168.3.1, no gateway. The beacon overrides eth0 with 00-eth0.network.
 [Match]
-Type=ether
+Name=eth0
 
 [Network]
-DHCP=yes
+Address=192.168.3.1/24
+ConfigureWithoutCarrier=yes
+
+[Link]
+# No MCU plugged must not hold network-online.target
+RequiredForOnline=no
