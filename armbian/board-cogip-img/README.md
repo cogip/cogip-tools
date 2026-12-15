@@ -138,6 +138,11 @@ Step 2 (COGIP app, headless):
 - `systemd-resolved` + `rsyslog` enabled.
 - Robot-internal Ethernet: `eth0` is the fixed `192.168.3.1/24` (no gateway), the
   link to the MCU board; the beacon keeps its own `00-eth0.network`.
+- Self-test: `cukinia` (pinned in `lib/cukinia.sh`) with board-agnostic tests in
+  `/etc/cukinia/cukinia.conf`, driven by `/etc/cogip/build.conf` and
+  `/etc/environment` (services, wlan0/eth0 IPs, CAN, serial ports, GPIO line
+  names, OLED, board specifics). Runs once the boot is over (`journalctl -u
+  cogip-selftest`), or by hand with `cukinia`.
 
 ## Why a build hook for config.txt
 

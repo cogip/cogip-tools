@@ -29,6 +29,7 @@ nav:
     - usage/cansend.md
     - usage/replay.md
   - Raspberry Pi OS: raspios.md
+  - Armbian: armbian.md
   - Developer's Doc:
     - Introduction: developers/developers.md
     - Modules: reference/

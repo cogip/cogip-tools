@@ -36,6 +36,7 @@ cogip_source_hash() {
         git -C "${ARMBIAN_BUILD_DIR}" rev-parse HEAD 2>/dev/null || true
         # Pinned bootloader EEPROM version (RPi), so bumping it rebuilds the base.
         cogip_eeprom_hash 2>/dev/null || true
+        cogip_cukinia_hash
     } | sha256sum | cut -d' ' -f1
 }
 
@@ -80,6 +81,7 @@ _cogip_stage_base_overlay() {
     # Fetch + stage the pinned bootloader EEPROM (RPi only); the board hook drops
     # it into /boot/firmware so the bootROM flashes it once at first boot.
     cogip_stage_eeprom
+    cogip_stage_cukinia
 
     # Stage the board + target fragments where customize-image.sh sources them
     # (${FRAG}=/usr/local/lib/cogip-build); customize removes them at the end so

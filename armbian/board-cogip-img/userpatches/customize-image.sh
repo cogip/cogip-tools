@@ -143,6 +143,8 @@ done
 # Network name resolution + syslog (mcu-logger/openocd log to the syslog target).
 systemctl enable systemd-resolved.service 2>/dev/null || true
 systemctl enable rsyslog.service 2>/dev/null || true
+# Boot-time self-test (cukinia), report in journalctl -u cogip-selftest.
+systemctl enable cogip-selftest.service
 
 # Drop desktop/cloud bloat if the base pulled any in (harmless if absent).
 apt-get purge -y --auto-remove network-manager cloud-init apparmor avahi-daemon 2>/dev/null || true

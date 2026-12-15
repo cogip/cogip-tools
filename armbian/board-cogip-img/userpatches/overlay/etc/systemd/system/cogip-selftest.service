@@ -1,0 +1,12 @@
+[Unit]
+Description=COGIP image self-test (cukinia)
+After=multi-user.target
+
+[Service]
+# simple, not oneshot: a oneshot would be part of the boot it waits for
+Type=simple
+ExecStart=/bin/sh -c 'systemctl is-system-running --wait >/dev/null; exec /usr/local/bin/cukinia /etc/cukinia/cukinia.conf'
+SuccessExitStatus=0 1
+
+[Install]
+WantedBy=multi-user.target
