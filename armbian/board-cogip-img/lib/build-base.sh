@@ -24,6 +24,9 @@ cogip_source_hash() {
                   "${SCRIPT_DIR}/customize.d/board-${BOARD}.sh" \
                   "${SCRIPT_DIR}/customize.d/target-${TARGET}.sh" 2>/dev/null
         find "${SCRIPT_DIR}/userpatches/overlay" -type f -exec sha256sum {} + 2>/dev/null | sort
+        find "${SCRIPT_DIR}/userpatches/kernel" -type f -exec sha256sum {} + 2>/dev/null | sort
+        [ -d "${SCRIPT_DIR}/customize.d/board-${BOARD}.d" ] && \
+            find "${SCRIPT_DIR}/customize.d/board-${BOARD}.d" -type f -exec sha256sum {} + 2>/dev/null | sort
         [ -d "${SCRIPT_DIR}/overlay-${TARGET}" ] && \
             find "${SCRIPT_DIR}/overlay-${TARGET}" -type f -exec sha256sum {} + 2>/dev/null | sort
         # Armbian identity: release/branch/ref + the checked-out build-framework
@@ -64,6 +67,9 @@ _cogip_stage_base_overlay() {
     cp "${SCRIPT_DIR}/userpatches/customize-image.sh" "${UP}/customize-image.sh"
     chmod +x "${UP}/customize-image.sh"
     cp -r "${SCRIPT_DIR}/userpatches/overlay/." "${UP}/overlay/"
+    # Kernel patches, applied by Armbian to the matching KERNELPATCHDIR only
+    # (merged into the dirs Armbian creates there, never wiped)
+    [ -d "${SCRIPT_DIR}/userpatches/kernel" ] && cp -r "${SCRIPT_DIR}/userpatches/kernel/." "${UP}/kernel/"
     if [ -d "${SCRIPT_DIR}/overlay-${TARGET}" ]; then
         cp -r "${SCRIPT_DIR}/overlay-${TARGET}/." "${UP}/overlay/"
         echo "Target overlay staged: overlay-${TARGET}."
@@ -82,6 +88,16 @@ _cogip_stage_base_overlay() {
     [ -f "${SCRIPT_DIR}/customize.d/board-${BOARD}.sh" ] \
         && cp "${SCRIPT_DIR}/customize.d/board-${BOARD}.sh" "${frag}/"
     cp "${SCRIPT_DIR}/customize.d/target-${TARGET}.sh" "${frag}/"
+
+    # Board DT overlays, compiled on the host into the Armbian user overlay dir
+    # (the board hook lists them in armbianEnv.txt user_overlays).
+    local dts
+    for dts in "${SCRIPT_DIR}/customize.d/board-${BOARD}.d"/*.dts; do
+        [ -f "${dts}" ] || continue
+        mkdir -p "${UP}/overlay/boot/overlay-user"
+        dtc -@ -q -I dts -O dtb -o "${UP}/overlay/boot/overlay-user/$(basename "${dts}" .dts).dtbo" "${dts}"
+        echo "DT overlay compiled: $(basename "${dts}")."
+    done
 
     local dest="${UP}/overlay/opt"; mkdir -p "${dest}"
     local p

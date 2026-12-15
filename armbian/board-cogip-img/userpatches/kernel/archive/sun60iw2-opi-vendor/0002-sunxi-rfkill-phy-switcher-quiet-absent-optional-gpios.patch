@@ -1,0 +1,52 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] sunxi: rfkill, phy-switcher: do not report absent optional GPIOs as errors
+
+On the Orange Pi Zero 4 the Wi-Fi module has a fixed supply (no chip_en
+or power_en line) and the SoC DP-HPD pad is not connected, so these
+properties are empty or missing on purpose. Log that at info level, as
+the phy switcher already does for aux_p/aux_n, and keep the error for a
+property that is present but cannot be parsed.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/misc/sunxi-rf/sunxi-rfkill.c b/bsp/drivers/misc/sunxi-rf/sunxi-rfkill.c
+index c5d190fa..edf97f76 100644
+--- a/bsp/drivers/misc/sunxi-rf/sunxi-rfkill.c
++++ b/bsp/drivers/misc/sunxi-rf/sunxi-rfkill.c
+@@ -131,7 +131,9 @@ static int rfkill_probe(struct platform_device *pdev)
+ #else
+ 	data->gpio_chip_en = of_get_named_gpio_flags(np, "chip_en", 0, &config);
+ #endif
+-	if (!gpio_is_valid(data->gpio_chip_en)) {
++	if (data->gpio_chip_en == -ENOENT) {
++		dev_info(dev, "no chip_en gpio\n");
++	} else if (!gpio_is_valid(data->gpio_chip_en)) {
+ 		dev_err(dev, "get gpio chip_en failed\n");
+ 	} else {
+ #if (LINUX_VERSION_CODE > KERNEL_VERSION(6, 2, 0))
+@@ -162,7 +164,9 @@ static int rfkill_probe(struct platform_device *pdev)
+ #else
+ 	data->gpio_power_en = of_get_named_gpio_flags(np, "power_en", 0, &config);
+ #endif
+-	if (!gpio_is_valid(data->gpio_power_en)) {
++	if (data->gpio_power_en == -ENOENT) {
++		dev_info(dev, "no power_en gpio\n");
++	} else if (!gpio_is_valid(data->gpio_power_en)) {
+ 		dev_err(dev, "get gpio power_en failed\n");
+ 	} else {
+ #if (LINUX_VERSION_CODE > KERNEL_VERSION(6, 2, 0))
+diff --git a/bsp/drivers/usb/typec/mux/sunxi-phy-switcher.c b/bsp/drivers/usb/typec/mux/sunxi-phy-switcher.c
+index 1255786d..6831976e 100644
+--- a/bsp/drivers/usb/typec/mux/sunxi-phy-switcher.c
++++ b/bsp/drivers/usb/typec/mux/sunxi-phy-switcher.c
+@@ -364,7 +364,9 @@ static int sunxi_phy_switcher_probe(struct platform_device *pdev)
+ 
+ 	sprintf(gpio_name, "hotplug");
+ 	phy_switcher->hpd_gpio = of_get_named_gpio(node, gpio_name, 0);
+-	if (!gpio_is_valid(phy_switcher->hpd_gpio)) {
++	if (phy_switcher->hpd_gpio == -ENOENT) {
++		pr_info("hotplug pin for phy mux not found, may be useless!\n");
++	} else if (!gpio_is_valid(phy_switcher->hpd_gpio)) {
+ 		pr_warn("get hotplug pin for phy mux failed, hotplug may be useless!\n");
+ 	} else {
+ 		/* init hotplug state to plugout */

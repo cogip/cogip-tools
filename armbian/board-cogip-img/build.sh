@@ -3,12 +3,12 @@
 # once under qemu (packages + cogip wheel + services), then a fast host-side
 # PROVISION of the per-robot data (env/hostname/IP/keys) onto a copy of that base.
 #
-#   ./build.sh                 # BOARD=rpi4b ROBOT_ID=1 (robot)
-#   ROBOT_ID=2 ./build.sh      # ninja   (reuses the pami base)
-#   ROBOT_ID=3 ./build.sh      # pami
-#   ROBOT_ID=0 ./build.sh      # beacon
+#   ./build.sh                 # ROBOT_ID=1 (robot, rpi4b)
+#   ROBOT_ID=2 ./build.sh      # ninja (rpi4b)
+#   ROBOT_ID=3 ./build.sh      # pami (orangepizero4)
+#   ROBOT_ID=0 ./build.sh      # beacon (rpi4b, boots the Pi5)
 #   BASE_REBUILD=1 ROBOT_ID=3 ./build.sh   # force a base rebuild
-#   BOARD=rock-5b ./build.sh
+#   BOARD=rpi4b ROBOT_ID=3 ./build.sh      # pami on a Pi4
 #
 # The base is rebuilt only when the app source changes; a different ROBOT_ID of
 # the same TARGET just re-provisions (seconds). The provision needs sudo (loop-mount).
@@ -16,13 +16,19 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
-BOARD="${BOARD:-rpi4b}"
-BRANCH="${BRANCH:-legacy}"                  # rpi-6.12.y: downstream unicam (CSI camera via libcamera); 6.18/current ships the upstream unicam that the vc4 pipeline cannot drive
-RELEASE="${RELEASE:-trixie}"
 ROBOT_ID="${ROBOT_ID:-1}"                  # 0=beacon, 1=robot, 2=ninja, 3-9=pami
+source "${SCRIPT_DIR}/lib/derive.sh"
+BOARD="${BOARD:-$(cogip_default_board)}"
+# Kernel branch per board, overridable with BRANCH=
+case "${BOARD}" in
+    rpi4b)         DEFAULT_BRANCH="legacy" ;;   # rpi-6.12.y: downstream unicam (CSI camera via libcamera); 6.18/current ships the upstream unicam that the vc4 pipeline cannot drive
+    orangepizero4) DEFAULT_BRANCH="vendor" ;;   # Orange Pi 6.6 BSP, the only A733 kernel with full peripheral support
+    *)             DEFAULT_BRANCH="current" ;;
+esac
+BRANCH="${BRANCH:-${DEFAULT_BRANCH}}"
+RELEASE="${RELEASE:-trixie}"
 BEACON_IP="${BEACON_IP:-192.168.2.100}"    # base addr; ROBOT_ID adds to the last octet
 
-source "${SCRIPT_DIR}/lib/derive.sh"
 source "${SCRIPT_DIR}/lib/build-base.sh"
 source "${SCRIPT_DIR}/lib/provision.sh"
 source "${SCRIPT_DIR}/lib/eeprom.sh"

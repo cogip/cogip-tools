@@ -5,6 +5,7 @@
 #   BOARD=rpi4b   ./build.sh
 #   BOARD=rock-5b ./build.sh
 #   BOARD=rock-5b BRANCH=vendor RELEASE=noble ./build.sh
+#   BOARD=orangepizero4 ./build.sh   # BRANCH=vendor by default
 #
 # The image boots root-only (auto password), no firstlogin wizard, and writes
 # the report to the boot partition (cogip-hw-report.txt) at first boot.
@@ -13,7 +14,11 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
 BOARD="${BOARD:-rpi4b}"           # override for other boards, e.g. BOARD=rock-5b ./build.sh
-BRANCH="${BRANCH:-current}"       # vendor/stable Armbian kernel
+case "${BOARD}" in
+    orangepizero4) DEFAULT_BRANCH="vendor" ;;   # A733: no current branch, Orange Pi BSP
+    *)             DEFAULT_BRANCH="current" ;;
+esac
+BRANCH="${BRANCH:-${DEFAULT_BRANCH}}"
 RELEASE="${RELEASE:-trixie}"
 CONFIG_NAME="cogip-board-probe-${BOARD}"
 

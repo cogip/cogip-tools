@@ -1,9 +1,9 @@
 #!/bin/bash
 # Flash a built COGIP image to an SD card. Same ROBOT_ID scheme as build.sh.
 #
-#   ROBOT_ID=2 ./flash.sh /dev/sdb        # ninja (image board-cogip-img-pami2-<board>)
+#   ROBOT_ID=2 ./flash.sh /dev/sdb        # ninja (image board-cogip-img-pami2-rpi4b)
 #   ROBOT_ID=0 ./flash.sh /dev/sdb        # beacon
-#   BOARD=rock-5b ROBOT_ID=3 ./flash.sh /dev/sdb
+#   ROBOT_ID=3 ./flash.sh /dev/sdb        # pami (orangepizero4 by default)
 #
 # Destructive: the target device is wiped. It must be given explicitly; the
 # script refuses the host's system disk and asks for confirmation before writing.
@@ -11,7 +11,6 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
-BOARD="${BOARD:-rpi4b}"
 ROBOT_ID="${ROBOT_ID:-1}"
 BEACON_IP="${BEACON_IP:-192.168.2.100}"
 DEV="${1:-}"
@@ -20,6 +19,7 @@ DEV="${1:-}"
 
 # Same ROBOT_ID -> suffix / hostname / IP mapping as build.sh (single source).
 source "${SCRIPT_DIR}/lib/derive.sh"
+BOARD="${BOARD:-$(cogip_default_board)}"
 cogip_derive
 
 ARMBIAN_BUILD_DIR="${ARMBIAN_BUILD_DIR:-${SCRIPT_DIR}/../../../armbian-build}"

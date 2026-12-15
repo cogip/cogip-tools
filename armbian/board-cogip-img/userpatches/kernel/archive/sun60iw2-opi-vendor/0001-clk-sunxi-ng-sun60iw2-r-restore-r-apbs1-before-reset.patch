@@ -1,0 +1,68 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] clk: sunxi-ng: sun60iw2-r: restore r-apbs1 before reset and poweroff
+
+The vendor TF-A resets and powers off the board through the PMIC on
+s_twi0 and assumes r-apbs1 still runs at its boot rate. Raising r-apbs1
+(S_UART0 at 1 Mbaud for the COGIP PAMI servos) makes them hang. Save the
+boot value at probe and write it back right before the PSCI handlers run.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/clk/sunxi-ng/ccu-sun60iw2-r.c b/bsp/drivers/clk/sunxi-ng/ccu-sun60iw2-r.c
+index ccfe9df..17e9583 100644
+--- a/bsp/drivers/clk/sunxi-ng/ccu-sun60iw2-r.c
++++ b/bsp/drivers/clk/sunxi-ng/ccu-sun60iw2-r.c
+@@ -8,6 +8,7 @@
+ #include <linux/module.h>
+ #include <linux/of_address.h>
+ #include <linux/platform_device.h>
++#include <linux/reboot.h>
+ 
+ #include "ccu_common.h"
+ #include "ccu_reset.h"
+@@ -329,6 +330,22 @@ static const struct sunxi_ccu_desc sun60iw2_r_ccu_desc = {
+ 	.num_resets	= ARRAY_SIZE(sun60iw2_r_ccu_resets),
+ };
+ 
++/*
++ * The vendor TF-A powers off and resets through the PMIC on s_twi0, assuming
++ * r-apbs1 still runs at its boot rate. A DT overlay may raise it (S_UART0 at
++ * 1 Mbaud), which hangs reboot and poweroff: put the boot value back first.
++ */
++#define SUN60IW2_R_APBS1_REG	0x0010
++
++static void __iomem *r_ccu_base;
++static u32 r_apbs1_boot;
++
++static int sun60iw2_r_apbs1_restore(struct sys_off_data *data)
++{
++	writel(r_apbs1_boot, r_ccu_base + SUN60IW2_R_APBS1_REG);
++	return NOTIFY_DONE;
++}
++
+ static int sun60iw2_r_ccu_probe(struct platform_device *pdev)
+ {
+ 	int ret;
+@@ -348,10 +365,22 @@ static int sun60iw2_r_ccu_probe(struct platform_device *pdev)
+ 		return PTR_ERR(reg);
+ 	}
+ 
++	/* Before any assigned-clocks consumer changes it */
++	r_ccu_base = reg;
++	r_apbs1_boot = readl(reg + SUN60IW2_R_APBS1_REG);
++
+ 	ret = sunxi_ccu_probe(pdev->dev.of_node, reg, &sun60iw2_r_ccu_desc);
+ 	if (ret)
+ 		return ret;
+ 
++	/* HIGH (192) runs before the PSCI restart handler (129), which still resets */
++	if (IS_ERR(register_sys_off_handler(SYS_OFF_MODE_RESTART, SYS_OFF_PRIO_HIGH,
++					    sun60iw2_r_apbs1_restore, NULL)) ||
++	    IS_ERR(register_sys_off_handler(SYS_OFF_MODE_POWER_OFF_PREPARE,
++					    SYS_OFF_PRIO_DEFAULT,
++					    sun60iw2_r_apbs1_restore, NULL)))
++		dev_warn(dev, "r-apbs1 restore on reboot/poweroff not registered\n");
++
+ 	sunxi_ccu_sleep_init(reg, sun60iw2_r_ccu_clks,
+ 			ARRAY_SIZE(sun60iw2_r_ccu_clks),
+ 			NULL, 0);

@@ -1,9 +1,11 @@
-# Force the onboard wired NIC to eth0, whatever the board calls it (the Pi5 RP1
-# MAC enumerates as end0, the Pi4 as eth0). Applied by udev at boot so the beacon
-# static config (00-eth0.network, dnsmasq, iptables) is board-agnostic, like the
-# wlan0 rename. No effect on a board whose wired NIC is already eth0.
+# Force the onboard wired NIC to eth0, whatever the board calls it: the kernel
+# names it eth0, then udev's NamePolicy renames it end0 on some boards (Orange
+# Pi, Pi5 RP1). Keeping eth0 makes the beacon (00-eth0.network, dnsmasq,
+# iptables) and the robots' 10-eth.network board-agnostic. Not e*: a USB
+# Ethernet adapter would fight for the same name.
 [Match]
-OriginalName=end0
+OriginalName=eth0 end0
 
 [Link]
+NamePolicy=
 Name=eth0

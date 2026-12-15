@@ -30,7 +30,7 @@ The Armbian base build runs inside Armbian's own Docker container (it relaunches
 itself there), so the host stays minimal. On a Debian/Ubuntu host:
 
 ```sh
-sudo apt install docker.io git qemu-user-static binfmt-support util-linux bmap-tools
+sudo apt install docker.io git qemu-user-static binfmt-support util-linux bmap-tools device-tree-compiler
 sudo usermod -aG docker "$USER"   # then re-login
 ```
 
@@ -42,15 +42,17 @@ sudo usermod -aG docker "$USER"   # then re-login
 - `sudo` + util-linux (`losetup`/`mount`/`umount`): the host-side provision
   loop-mounts the rootfs to write per-robot data (no qemu here).
 - `bmap-tools` (`bmaptool`): `flash.sh`, with a `dd` fallback.
+- `device-tree-compiler` (`dtc`): compiles the board DT overlays
+  (`customize.d/board-<board>.d/*.dts`).
 
 ## Build
 
 ```sh
-./build.sh                 # BOARD=rpi4b ROBOT_ID=1 (robot)
+./build.sh                 # ROBOT_ID=1 (robot)
 ROBOT_ID=2 ./build.sh      # ninja
-ROBOT_ID=3 ./build.sh      # pami
+ROBOT_ID=3 ./build.sh      # pami (Orange Pi Zero 4)
 ROBOT_ID=0 ./build.sh      # beacon
-BOARD=rock-5b ./build.sh
+BOARD=rpi4b ROBOT_ID=3 ./build.sh   # pami on a Pi4
 ```
 
 `ROBOT_ID` is the single knob: `0`=beacon, `1`=robot, `2`=ninja, `3-9`=pami. It
@@ -71,9 +73,10 @@ Scripts: `build.sh` (orchestrator) + `lib/{derive,build-base,provision}.sh`;
 Output image: `board-cogip-img-<suffix>-<board>.img` (suffix `robot<id>`,
 `pami<id>` or `beacon`).
 
-Env: `BOARD` (default `rpi4b`), `ROBOT_ID` (default `1`, see above),
+Env: `BOARD` (default from `ROBOT_ID`: `orangepizero4` for the pamis 3-9,
+`rpi4b` otherwise), `ROBOT_ID` (default `1`, see above),
 `BEACON_IP` (default `192.168.2.100`), `BASE_REBUILD` (force base rebuild),
-`BRANCH` (`current`), `RELEASE` (`trixie`, Debian 13 so system python is 3.13
+`BRANCH` (per board: `legacy` on rpi4b, `vendor` on orangepizero4, else `current`), `RELEASE` (`trixie`, Debian 13 so system python is 3.13
 like `.python-version`; uv is only-managed so the venv is managed-3.13
 regardless), `COGIP_ROOT_PASSWORD` (`cogip`), `ARMBIAN_BUILD_DIR`, `ARMBIAN_REF`
 (pinned Armbian tag or commit, default `v26.11.0-trunk.166`; bump to upgrade, build.sh switches
@@ -89,6 +92,22 @@ hook) and one per target (`target-<target>.sh`: extra packages + service
 enablement). build.sh stages the matching pair into the chroot (and appends the
 board file to the Armbian config so its hook registers). Adding a board or
 target = one new file; the generic path (packages, app) is untouched.
+
+Supported boards: `rpi4b` (Pi4 robots, Pi5 beacon) and `orangepizero4`
+(Allwinner A733, PAMI on the COGIP shield). A board can also ship DT overlays in
+`customize.d/board-<board>.d/`, compiled on the host into `/boot/overlay-user`,
+and a per-board env variant `env/environment.<class>-<board>` that the provision
+prefers over `env/environment.<class>`.
+
+Orange Pi Zero 4 shield (`cogip-pami-shield.dts`, loaded via `user_overlays`):
+CAN-FD `mcp2518fd` on SPI3 CS0 (20 MHz, INT PB4), RTC `pcf8523` on TWI0, lidar
+on UART2 (`ttyS2`, RX only), SC servos on S_UART0 (`ttyS7`), heartbeat LED on PD0,
+and the shield net names as `gpio-line-names` (the planner requests `LED_R`...
+by name through libgpiod; on the Pi a bare number means `GPIO<n>`).
+The vendor kernel lacks CAN / mcp251xfd / pcf8523 / i2c-dev, so the board
+fragment enables them (kernel rebuilt once). No `mcu-logger`: the MCU console
+comes over the network (`/etc/rsyslog.d/10-cogip-mcu.conf`, UDP 514 to journald).
+Not handled yet: the servo 5V switch (`EN_5V_SW`, PE11).
 
 ## What steps 1-2 produce
 

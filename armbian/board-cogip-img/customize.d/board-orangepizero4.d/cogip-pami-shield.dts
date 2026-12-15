@@ -1,0 +1,234 @@
+// COGIP PAMI shield on the Orange Pi Zero 4 (vendor 6.6 BSP DT labels).
+// Compiled without cpp: pio cells are <bank pin flags>, bank A=0.
+/dts-v1/;
+/plugin/;
+
+/ {
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			cogip_mcp_osc: cogip-mcp-osc {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <20000000>;
+			};
+
+			cogip-leds {
+				compatible = "gpio-leds";
+				led-0 {
+					label = "cogip:blink";
+					gpios = <&pio 3 0 0>;	/* PD0, header pin 7 */
+					linux,default-trigger = "heartbeat";
+				};
+			};
+		};
+	};
+
+	// SPI3 without PE4 (CS1): PE4 is the RTC interrupt on the shield.
+	fragment@1 {
+		target = <&pio>;
+		__overlay__ {
+			cogip_spi3_default: cogip-spi3-default {
+				pins = "PE0", "PE1", "PE2", "PE3";
+				function = "spi3";
+			};
+			cogip_spi3_sleep: cogip-spi3-sleep {
+				pins = "PE0", "PE1", "PE2", "PE3";
+				function = "gpio_in";
+			};
+		};
+	};
+
+	fragment@2 {
+		target = <&spi3>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-0 = <&cogip_spi3_default>;
+			pinctrl-1 = <&cogip_spi3_sleep>;
+			sunxi,spi-num-cs = <1>;
+			status = "okay";
+
+			can@0 {
+				compatible = "microchip,mcp2518fd";
+				reg = <0>;
+				spi-max-frequency = <20000000>;
+				clocks = <&cogip_mcp_osc>;
+				interrupts-extended = <&pio 1 4 8>;		/* PB4 INT, level low */
+				microchip,rx-int-gpios = <&pio 1 6 1>;	/* PB6 INT1, active low */
+			};
+		};
+	};
+
+	// The vendor DT puts spidev on both CS; the mcp2518fd owns CS0 now.
+	fragment@3 {
+		target-path = "/soc@3000000/spi@2543000/spidev@0";
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@4 {
+		target-path = "/soc@3000000/spi@2543000/spidev@1";
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@5 {
+		target = <&twi0>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "okay";
+
+			rtc@68 {
+				compatible = "nxp,pcf8523";
+				reg = <0x68>;
+			};
+		};
+	};
+
+	// Lidar RX on PB1 (UART2, ttyS2).
+	// Lidar 230400: the UART divisor is an integer (clock / 16 / baud) and
+	// uart-ng wants >= 30 MHz. apb-uart (shared by uart0-6) = pll-peri0-480m / 10
+	// = 48 MHz: exact-ish at 115200, 230400, 1.5M (CLK_APB_UART = 46,
+	// CLK_PLL_PERI0_480M = 5). On uart0, the first UART to probe: on the ccu
+	// node it applies too early (CLK_OF_DECLARE, before rtc_ccu provides dcxo),
+	// while the PLLs are still orphans, and silently falls back to 24 MHz.
+	fragment@9 {
+		target = <&uart0>;
+		__overlay__ {
+			assigned-clocks = <&ccu 46>;
+			assigned-clock-parents = <&ccu 5>;
+			assigned-clock-rates = <48000000>;
+		};
+	};
+
+	fragment@6 {
+		target = <&uart2>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	// The vendor zero4 DTS is a copy of the 4 Pro one: switch off what the
+	// Zero 4 lacks and the kernel still builds (the rest is cut from the config).
+	fragment@11 {
+		target = <&sdc2>;	// no eMMC
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@12 {
+		// USB0 OTG detection is the 4 Pro AXP one (absent): plain host instead
+		target = <&usbc0>;
+		__overlay__ {
+			usb_port_type = <1>;
+			usb_id_gpio = "none";
+		};
+	};
+
+	fragment@14 {
+		target = <&nsi0>;	// no DRAM ECC, say so instead of warning
+		__overlay__ {
+			support-ecc = <0>;
+		};
+	};
+
+	fragment@15 {
+		target = <&rfkill>;	// empty pinctrl-0 becomes a dummy "default" state
+		__overlay__ {
+			pinctrl-names = "default";
+		};
+	};
+
+	fragment@16 {
+		target = <&sid>;	// the SID driver tries dvfs2 first: point it at the dvfs eFuse bits
+		__overlay__ {
+			dvfs2_ori {
+				offset = <0x24C>;
+				mask = <0xff>;
+				shift = <8>;
+			};
+			dvfs2_bak {
+				offset = <0x24C>;
+				mask = <0xff>;
+				shift = <16>;
+			};
+		};
+	};
+
+	fragment@17 {
+		target = <&pmu0>;	// AXP8191 PCB temperature guard not wired: declare it off
+		__overlay__ {
+			temp-ctrl {
+				compatible = "x-powers,axp8191-temp-ctrl";
+				status = "disabled";
+			};
+		};
+	};
+
+	fragment@18 {
+		target-path = "/soc@3000000/auto_print@54321";	// SD slot as debug UART, unused
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	fragment@13 {
+		target = <&pmu1>;	// AXP515 battery charger, never answers on 0x34
+		__overlay__ {
+			status = "disabled";
+		};
+	};
+
+	// SC servos at 1 Mbaud: uart-ng needs >= 31 MHz, r-apbs1 boots at 24 MHz and
+	// has no S_UART-only divider. pll-peri0-200m / 4 = 50 MHz (CLK_R_APBS1 = 2,
+	// CLK_PLL_PERI0_200M = 9), 1 Mbaud 4 % fast. Set on s_twi0, the PMIC bus, so
+	// its driver probes at 50 MHz; the kernel patch restores 24 MHz for TF-A.
+	fragment@10 {
+		target = <&s_twi0>;
+		__overlay__ {
+			assigned-clocks = <&r_ccu 2>;
+			assigned-clock-parents = <&ccu 9>;
+			assigned-clock-rates = <50000000>;
+		};
+	};
+
+	// SC servos half-duplex on PL2/PL3 (S_UART0 = uart7, ttyS7).
+	fragment@7 {
+		target = <&uart7>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	// Shield net names on the pio lines (offset = bank * 32 + pin), so apps
+	// request GPIOs by name. Only the lines up to PE11 are listed.
+	fragment@8 {
+		target = <&pio>;
+		__overlay__ {
+			gpio-line-names =
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "MCP_INT_N", "MCP_INT0_N", "MCP_INT1_N", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"BLINK_LED", "PWM", "", "", "", "", "", "",
+			"", "", "", "", "", "LED_R", "", "",
+			"LED_G", "LED_B", "", "", "", "", "", "",
+			"", "", "", "", "", "", "", "",
+			"", "", "", "", "RTC_INT_N", "", "", "",
+			"", "", "", "EN_5V_SW";
+		};
+	};
+};

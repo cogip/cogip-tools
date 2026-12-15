@@ -52,11 +52,15 @@ zlib1g-dev
 # in the robot/pami fragments) and bridged into the managed venv further down.
 KIOSK_PACKAGES="weston chromium libinput-tools libegl1 libgles2 mesa-utils mesa-utils-bin xwayland"
 
-# The cogip core service set, shared by the robot/pami targets. openocd (GPIO-SWD
-# via rpi-cogip.cfg) is Pi-only, gated on BOARD_GPIO_SWD (set by the board frag).
+# The cogip core service set, shared by the robot/pami targets, minus the board's
+# BOARD_SKIP_UNITS. openocd (GPIO-SWD via rpi-cogip.cfg) is Pi-only, gated on
+# BOARD_GPIO_SWD (set by the board frag).
 enable_cogip_core() {
-    systemctl enable cogip-server cogip-dashboard cogip-planner \
-                     cogip-copilot cogip-detector cogip-mcu-logger
+    local u
+    for u in cogip-server cogip-dashboard cogip-planner \
+             cogip-copilot cogip-detector cogip-mcu-logger; do
+        [[ " ${BOARD_SKIP_UNITS:-} " == *" ${u} "* ]] || systemctl enable "${u}"
+    done
     [ -n "${BOARD_GPIO_SWD:-}" ] && systemctl enable openocd || true
 }
 
@@ -77,7 +81,7 @@ TARGET="${COGIP_TARGET:-${TARGET}}"
 # Board + target fragments (staged by build.sh). The board frag sets CONSOLE_TTY
 # / BOARD_MASK_UNITS / BOARD_GPIO_SWD; the target frag sets TARGET_PACKAGES +
 # enable_services().
-CONSOLE_TTY=""; BOARD_MASK_UNITS=""; BOARD_GPIO_SWD=""; BOARD_PURGE_PACKAGES=""; TARGET_PACKAGES=""; TARGET_BACKPORTS_PACKAGES=""
+CONSOLE_TTY=""; BOARD_MASK_UNITS=""; BOARD_GPIO_SWD=""; BOARD_PURGE_PACKAGES=""; BOARD_SKIP_UNITS=""; TARGET_PACKAGES=""; TARGET_BACKPORTS_PACKAGES=""
 [ -f "${FRAG}/board-${BOARD}.sh" ] && . "${FRAG}/board-${BOARD}.sh" \
     || echo "WARNING: no board fragment customize.d/board-${BOARD}.sh" >&2
 . "${FRAG}/target-${TARGET}.sh"

@@ -15,7 +15,10 @@ _cogip_provision_files() {
 
     # /etc/environment: resolved per class, then inject ROBOT_ID (socketio port
     # 809<id>, the ROBOT_ID line, kiosk 808<id>).
-    sudo install -m 644 "${SCRIPT_DIR}/env/environment.${CLASS_LC}" "${m}/etc/environment"
+    # A board-specific variant (environment.<class>-<board>) wins when present.
+    local env="${SCRIPT_DIR}/env/environment.${CLASS_LC}"
+    [ -f "${env}-${BOARD}" ] && env="${env}-${BOARD}"
+    sudo install -m 644 "${env}" "${m}/etc/environment"
     sudo sed -i "s/809ROBOT_ID/809${ROBOT_ID}/g" "${m}/etc/environment"
     sudo grep -q '^ROBOT_ID=' "${m}/etc/environment" || sudo sed -i "1i ROBOT_ID=${ROBOT_ID}" "${m}/etc/environment"
     [ -f "${m}/root/start_chromium.sh" ] && sudo sed -i "s/808ROBOT_ID/808${ROBOT_ID}/g" "${m}/root/start_chromium.sh"
