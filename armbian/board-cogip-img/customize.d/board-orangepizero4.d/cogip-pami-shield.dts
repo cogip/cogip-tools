@@ -52,7 +52,8 @@
 			can@0 {
 				compatible = "microchip,mcp2518fd";
 				reg = <0>;
-				spi-max-frequency = <20000000>;
+				// driver caps at osc / 2 * 0.85 = 8.5 MHz, not a divisor of 160 MHz
+				spi-max-frequency = <8000000>;
 				clocks = <&cogip_mcp_osc>;
 				interrupts-extended = <&pio 1 4 8>;		/* PB4 INT, level low */
 				microchip,rx-int-gpios = <&pio 1 6 1>;	/* PB6 INT1, active low */
