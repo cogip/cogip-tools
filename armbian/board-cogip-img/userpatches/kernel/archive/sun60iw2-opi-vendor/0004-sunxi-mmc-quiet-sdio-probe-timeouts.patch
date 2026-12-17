@@ -1,0 +1,43 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] sunxi-mmc: do not report expected SDIO probe timeouts as errors
+
+The host scans the Wi-Fi SDIO bus at probe, while the AIC8800 is still
+held off by WL_REG_ON, and again while it wakes up once the Wi-Fi driver
+powers it. CMD5 and CMD52 then time out, which is how the MMC core finds
+that no SDIO card answers. Mainline drivers/mmc/host/sunxi-mmc.c skips
+them since commit 3cbcb16095f9 ("mmc: sunxi: Add driver for SD/MMC hosts
+found on Allwinner sunxi SoCs"); the vendor driver kept that filter but
+commented it out, so restore it. Also log the fallback OCR, the normal
+case without a regulator in the device tree, at info level.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/mmc/sunxi-mmc.c b/bsp/drivers/mmc/sunxi-mmc.c
+--- a/bsp/drivers/mmc/sunxi-mmc.c
++++ b/bsp/drivers/mmc/sunxi-mmc.c
+@@ -1013,12 +1013,10 @@
+ 	struct mmc_data *data = host->mrq->data;
+ 
+ 	/* For some cmds timeout is normal with sd/mmc cards */
+-	/*
+-	 *  if ((host->int_sum & SDXC_INTERRUPT_ERROR_BIT) ==
+-	 *  SDXC_RESP_TIMEOUT &&
+-	 *(cmd->opcode == SD_IO_SEND_OP_COND || cmd->opcode == SD_IO_RW_DIRECT))
+-	 *  return;
+-	 */
++	if ((host->int_sum & SDXC_INTERRUPT_ERROR_BIT) ==
++	    SDXC_RESP_TIMEOUT &&
++	    (cmd->opcode == SD_IO_SEND_OP_COND || cmd->opcode == SD_IO_RW_DIRECT))
++		return;
+ 
+ 	SM_ERR(mmc_dev(host->mmc),
+ 		"smc %d p%d err, cmd %d,%s%s%s%s%s%s%s%s%s%s !!\n",
+@@ -3743,7 +3741,7 @@
+ 		host->mmc->ocr_avail =
+ 		    MMC_VDD_28_29 | MMC_VDD_29_30 | MMC_VDD_30_31 |
+ 		    MMC_VDD_31_32 | MMC_VDD_32_33 | MMC_VDD_33_34;
+-			SM_ERR(mmc_dev(host->mmc), "manual set ocr\n");
++			SM_INFO(mmc_dev(host->mmc), "manual set ocr\n");
+ 	}
+ 
+ 
