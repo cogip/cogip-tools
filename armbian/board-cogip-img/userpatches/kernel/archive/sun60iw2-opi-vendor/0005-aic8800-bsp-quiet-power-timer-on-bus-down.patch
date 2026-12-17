@@ -1,0 +1,22 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] aic8800: bsp: do not report the power timer firing on a down bus
+
+The bsp driver loads the firmware, sets the SDIO bus down and hands the
+chip over to the Wi-Fi driver. The power control timer can still fire in
+between and finds the bus down, which is expected: log it at debug
+level, like the other bus-down checks of this file.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/net/wireless/aic8800/aic8800_bsp/aicsdio.c b/bsp/drivers/net/wireless/aic8800/aic8800_bsp/aicsdio.c
+--- a/bsp/drivers/net/wireless/aic8800/aic8800_bsp/aicsdio.c
++++ b/bsp/drivers/net/wireless/aic8800/aic8800_bsp/aicsdio.c
+@@ -1264,7 +1264,7 @@
+ 	struct priv_dev *aicdev = (struct priv_dev *) data;
+ #endif
+ 	if (aicdev->bus_if->state == BUS_DOWN_ST) {
+-		bsp_err("bus down\n");
++		bsp_dbg("bus down\n");
+ 		return;
+ 	}
+ 
