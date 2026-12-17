@@ -55,6 +55,7 @@ BUILD_DESKTOP="no"
 BUILD_MINIMAL="yes"
 KERNEL_GIT="shallow"
 COMPRESS_OUTPUTIMAGE="sha,img"
+OPENSSHD_REGENERATE_HOST_KEYS="false"  # provision ships fixed host keys
 EOF
     [ -f "${SCRIPT_DIR}/customize.d/board-${BOARD}.sh" ] \
         && cat "${SCRIPT_DIR}/customize.d/board-${BOARD}.sh" >> "${conf}"
