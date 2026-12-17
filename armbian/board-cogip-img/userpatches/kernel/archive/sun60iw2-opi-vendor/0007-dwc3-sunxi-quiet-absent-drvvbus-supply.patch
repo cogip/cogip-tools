@@ -1,0 +1,27 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] dwc3-sunxi: do not report an absent optional drvvbus supply as an error
+
+The drvvbus supply is optional and requested as such. On the Orange Pi
+Zero 4 the USB-C VBUS switch (SY6280, TYPEC_EN on PL8) is the fusb302
+vbus-supply and the Type-C port manager drives it, so the dwc3 glue has
+none on purpose. Log its absence at info level and keep the error for a
+supply that is described but cannot be obtained.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/usb/dwc3/dwc3-sunxi-plat.c b/bsp/drivers/usb/dwc3/dwc3-sunxi-plat.c
+--- a/bsp/drivers/usb/dwc3/dwc3-sunxi-plat.c
++++ b/bsp/drivers/usb/dwc3/dwc3-sunxi-plat.c
+@@ -943,8 +943,11 @@
+ 	if (IS_ERR(dwc3->vbus)) {
+ 		if (PTR_ERR(dwc3->vbus) == -EPROBE_DEFER)
+ 			return PTR_ERR(dwc3->vbus);
++		if (PTR_ERR(dwc3->vbus) == -ENODEV)
++			sunxi_info(dev, "no drvvbus supply, VBUS handled elsewhere\n");
++		else
++			sunxi_err(dev, "couldn't get drvvbus supply\n");
+ 		dwc3->vbus = NULL;
+-		sunxi_err(dev, "couldn't get drvvbus supply\n");
+ 	}
+ 	dwc3->vbus_shared_quirk = device_property_read_bool(dev, "aw,vbus-shared-quirk");
+ 	dwc3->hcgen2_phygen1_quirk = device_property_read_bool(dev, "aw,hcgen2-phygen1-quirk");
