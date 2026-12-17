@@ -1,0 +1,27 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] sunxi-mmc: do not report the DMA hold timeout of a failed tuning phase
+
+Tuning sweeps the sample phases with CMD19 and the out-of-window ones
+fail mid-transfer: the IDMAC is reset with the descriptor still owned,
+so the wait for the hold bit then times out. The SD card and the Wi-Fi
+SDIO bus log it at every boot although tuning then succeeds. Keep the
+error for regular transfers and log it at debug level during tuning.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/mmc/sunxi-mmc.c b/bsp/drivers/mmc/sunxi-mmc.c
+--- a/bsp/drivers/mmc/sunxi-mmc.c
++++ b/bsp/drivers/mmc/sunxi-mmc.c
+@@ -840,7 +840,11 @@
+ 		}
+ 
+ 		if (j >= SUNXI_DES_CLR_WAIT_CNT) {
+-			SM_ERR(mmc_dev(mmc), "wait dma hold bit clear timeout\n");
++			/* A failed tuning phase leaves its descriptor owned */
++			if (data->mrq && mmc_op_tuning(data->mrq->cmd->opcode))
++				SM_DBG(mmc_dev(mmc), "wait dma hold bit clear timeout\n");
++			else
++				SM_ERR(mmc_dev(mmc), "wait dma hold bit clear timeout\n");
+ 			return;
+ 		}
+ 	}
