@@ -1,0 +1,23 @@
+From: Gilles DOFFE <g.doffe@gmail.com>
+Subject: [PATCH] sunxi-mmc: do not warn about an absent 1.8V pin bias state
+
+The "mmc_1v8" pin state is only selected when the bus switches to 1.8V
+signalling. Hosts that stay at 3.3V, like the Orange Pi Zero 4 Wi-Fi SDIO
+bus, never need it, and U-Boot rewrites the sdc pinctrl properties after
+the overlays, so it cannot be added from the device tree. Log it at info
+level.
+
+Signed-off-by: Gilles DOFFE <g.doffe@gmail.com>
+---
+diff --git a/bsp/drivers/mmc/sunxi-mmc.c b/bsp/drivers/mmc/sunxi-mmc.c
+--- a/bsp/drivers/mmc/sunxi-mmc.c
++++ b/bsp/drivers/mmc/sunxi-mmc.c
+@@ -3818,7 +3818,7 @@
+ 	host->pins_bias_1v8 = pinctrl_lookup_state(host->pinctrl,
+ 				"mmc_1v8");
+ 	if (IS_ERR(host->pins_bias_1v8))
+-		SM_WARN(&pdev->dev, "Cann't get pin bias hs pinstate,check if needed\n");
++		SM_INFO(&pdev->dev, "no mmc_1v8 pin state, 1.8V signalling keeps the default pins\n");
+ 
+ 	host->reg_base = devm_ioremap_resource(&pdev->dev,
+ 					       platform_get_resource(pdev,
