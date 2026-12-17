@@ -105,6 +105,31 @@
 		};
 	};
 
+	// Console pins left empty in the vendor DT and refilled blank by U-Boot after
+	// the overlays: point uart0 at our own nodes instead.
+	fragment@19 {
+		target = <&pio>;
+		__overlay__ {
+			cogip_uart0_default: cogip-uart0-default {
+				pins = "PB9", "PB10";
+				function = "uart0";
+				drive-strength = <10>;
+			};
+			cogip_uart0_sleep: cogip-uart0-sleep {
+				pins = "PB9", "PB10";
+				function = "gpio_in";
+			};
+		};
+	};
+
+	fragment@20 {
+		target = <&uart0>;
+		__overlay__ {
+			pinctrl-0 = <&cogip_uart0_default>;
+			pinctrl-1 = <&cogip_uart0_sleep>;
+		};
+	};
+
 	fragment@6 {
 		target = <&uart2>;
 		__overlay__ {
