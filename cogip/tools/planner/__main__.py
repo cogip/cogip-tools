@@ -92,6 +92,15 @@ def main_opt(
             envvar="PLANNER_OBSTACLE_BB_VERTICES",
         ),
     ] = properties["obstacle_bb_vertices"]["default"],
+    table_margin: Annotated[
+        int,
+        typer.Option(
+            min=properties["table_margin"]["minimum"],
+            max=properties["table_margin"]["maximum"],
+            help=properties["table_margin"]["description"],
+            envvar="PLANNER_TABLE_MARGIN",
+        ),
+    ] = properties["table_margin"]["default"],
     obstacle_updater_interval: Annotated[
         float,
         typer.Option(
@@ -288,6 +297,7 @@ def main_opt(
         obstacle_radius,
         obstacle_bb_margin,
         obstacle_bb_vertices,
+        table_margin,
         obstacle_updater_interval,
         path_refresh_interval,
         starter_pin,

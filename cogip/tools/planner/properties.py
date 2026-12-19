@@ -44,6 +44,14 @@ properties_schema = {
             "minimum": 3,
             "default": 6,
         },
+        "table_margin": {
+            "title": "Table Margin",
+            "description": "Extra margin from the table limits, on top of the robot half-size (mm)",
+            "type": "integer",
+            "maximum": 500,
+            "minimum": 0,
+            "default": 0,
+        },
         "obstacle_updater_interval": {
             "title": "Obstacle Updater Interval",
             "description": "Interval between each obstacles list update (seconds)",

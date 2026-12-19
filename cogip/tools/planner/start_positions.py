@@ -41,8 +41,8 @@ class StartPositions:
                 )
             case StartPositionEnum.NINJA:
                 return models.Pose(
-                    x=800 + self.shared_properties.robot_width / 2 + training_offset_x,
-                    y=-700 - self.shared_properties.robot_length / 2,
+                    x=880 + training_offset_x,
+                    y=-810,
                     O=90,
                 )
             case StartPositionEnum.PAMI3:
