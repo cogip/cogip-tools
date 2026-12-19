@@ -10,11 +10,7 @@ from . import logger
 from .menu import (
     cameras_menu,
     menu,
-    ninja_actuators_menu,
     pami_actuators_menu,
-    robot_actuators_multi_menu,
-    robot_back_actuators_menu,
-    robot_front_actuators_menu,
     wizard_test_menu,
 )
 
@@ -45,22 +41,7 @@ class SioEvents(socketio.AsyncClientNamespace):
         await self.emit("connected", self.planner.virtual)
         await self.emit("register_menu", {"name": "planner", "menu": menu.model_dump()})
         await self.emit("register_menu", {"name": "wizard", "menu": wizard_test_menu.model_dump()})
-        if self.planner.robot_id == 1:
-            await self.emit(
-                "register_menu",
-                {"name": "front_actuators", "menu": robot_front_actuators_menu.model_dump()},
-            )
-            await self.emit(
-                "register_menu",
-                {"name": "back_actuators", "menu": robot_back_actuators_menu.model_dump()},
-            )
-            await self.emit(
-                "register_menu", {"name": "actuators_multi", "menu": robot_actuators_multi_menu.model_dump()}
-            )
-        elif self.planner.robot_id == 2:
-            await self.emit("register_menu", {"name": "actuators", "menu": ninja_actuators_menu.model_dump()})
-
-        else:
+        if self.planner.robot_id > 3:
             await self.emit("register_menu", {"name": "actuators", "menu": pami_actuators_menu.model_dump()})
         await self.emit("register_menu", {"name": "cameras", "menu": cameras_menu.model_dump()})
 
