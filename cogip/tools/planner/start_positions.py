@@ -12,7 +12,6 @@ class StartPositionEnum(ArgEnum):
     """
 
     Top = auto()
-    NINJA = auto()
     PAMI3 = auto()
     PAMI4 = auto()
     PAMI5 = auto()
@@ -38,12 +37,6 @@ class StartPositions:
                     x=720 + training_offset_x,
                     y=-1120,
                     O=180,
-                )
-            case StartPositionEnum.NINJA:
-                return models.Pose(
-                    x=880 + training_offset_x,
-                    y=-810,
-                    O=90,
                 )
             case StartPositionEnum.PAMI3:
                 return models.Pose(
@@ -79,7 +72,7 @@ class StartPositions:
             position = StartPositionEnum(position)
         if self.shared_properties.robot_id == 1 and position != StartPositionEnum.Top:
             return False
-        if self.shared_properties.robot_id == 2 and position != StartPositionEnum.NINJA:
+        if self.shared_properties.robot_id == 2:
             return False
         if self.shared_properties.robot_id in [3, 4, 5, 6] and position not in [
             StartPositionEnum.PAMI3,

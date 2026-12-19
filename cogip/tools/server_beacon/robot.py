@@ -150,8 +150,6 @@ class Robot:
                 if robot.sio.connected:
                     position: StartPositionEnum | None = None
                     match robot_id:
-                        case 2:
-                            position = StartPositionEnum.NINJA
                         case 3:
                             position = StartPositionEnum.PAMI3
                         case 4:
@@ -180,8 +178,6 @@ class Robot:
                 if robot.sio.connected:
                     strategy: actions.StrategyEnum | None = None
                     match robot_id:
-                        case 2:
-                            strategy = actions.StrategyEnum.Ninja
                         case 3:
                             strategy = actions.StrategyEnum.Pami3
                         case 4:

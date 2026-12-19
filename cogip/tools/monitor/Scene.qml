@@ -3,9 +3,6 @@ import QtQuick
 import QtQuick.Window
 import QtQuick3D
 import "." as Components
-import "artifacts" as Artifacts
-import "cursor.mesh"
-import "ninja.mesh"
 import "pami.mesh"
 import "robot.mesh"
 import "robots"
@@ -156,8 +153,6 @@ Item {
             var manualRobot = null;
             if (sceneRoot.robotId === 1) {
                 manualRobot = typeof robotManual !== "undefined" ? robotManual : null;
-            } else if (sceneRoot.robotId === 2) {
-                manualRobot = typeof ninjaManual !== "undefined" ? ninjaManual : null;
             } else {
                 manualRobot = typeof pamiManual !== "undefined" ? pamiManual : null;
             }
@@ -178,7 +173,6 @@ Item {
 
         property var circleObstacles: []
         property string cursorTextureSource: "../../../assets/cursor.webp"
-        property string granaryTextureSource: "../../../assets/granary.webp"
         property string groundTextureSource: sceneRoot.tableGroundTexture
         property int lidarRayBatch: 360
         property int lidarRayCount: 360
@@ -192,94 +186,19 @@ Item {
         property var orderRobotNode: null
         property var rectangleObstacles: []
         property var robotPathPoints: []
-        property string thermometerBlueTextureSource: "../../../assets/thermometer_blue.webp"
-        property string thermometerYellowTextureSource: "../../../assets/thermometer_yellow.webp"
         property var view3DBackend: null
         property bool virtualDetector: false
         property bool virtualPlanner: false
 
         signal postLidarUpdate
 
-        function addCrateBlue(x, y, z, rotZ) {
-            var crate = crateBlueComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCrateEmpty(x, y, z, rotX, rotZ) {
-            var crateEmpty = crateEmptyComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.x": rotX,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCrateYellow(x, y, z, rotZ) {
-            var crate = crateYellowComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCratesBBBB(x, y, z, rotZ) {
-            var cratesBBBB = cratesBBBBComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCratesEEE(x, y, z, rotZ) {
-            var cratesEEE = cratesEEEComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCratesYB(x, y, z, rotZ) {
-            var cratesYB = cratesYBComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCratesYBYB(x, y, z, rotZ) {
-            var cratesYBYB = cratesYBYBComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
-        function addCratesYYYY(x, y, z, rotZ) {
-            var cratesYYYY = cratesYYYYComponent.createObject(sceneGroup, {
-                "x": x,
-                "y": y,
-                "z": z,
-                "eulerRotation.z": rotZ
-            });
-        }
-
         function addOrderRobotInstance(robotId) {
-            const component = robotId === 1 ? orderRobotComponent : robotId === 2 ? orderNinjaComponent : orderPamiComponent;
+            const component = robotId === 1 ? orderRobotComponent : orderPamiComponent;
             if (!component) {
                 console.warn("Missing component for robotId", robotId);
                 return null;
             }
-            const namePrefix = robotId === 1 ? "robot" : robotId === 2 ? "ninja" : "pami";
+            const namePrefix = robotId === 1 ? "robot" : "pami";
             const expectedName = namePrefix + "_order_" + robotId;
             if (orderRobotNode) {
                 if (orderRobotNode.objectName === expectedName) {
@@ -290,7 +209,7 @@ Item {
             }
             const node = component.createObject(orderRobotGroup, {
                 objectName: expectedName,
-                z: robotId === 2 ? 55 : 0
+                z: 0
             });
             if (!node) {
                 console.error("Failed to create order robot instance for", robotId);
@@ -301,12 +220,12 @@ Item {
         }
 
         function addRobotInstance(robotId) {
-            const component = robotId === 1 ? liveRobotComponent : robotId === 2 ? liveNinjaComponent : livePamiComponent;
+            const component = robotId === 1 ? liveRobotComponent : livePamiComponent;
             if (!component) {
                 console.warn("Missing component for robotId", robotId);
                 return null;
             }
-            const namePrefix = robotId === 1 ? "robot" : robotId === 2 ? "ninja" : "pami";
+            const namePrefix = robotId === 1 ? "robot" : "pami";
             const expectedName = namePrefix + "_live_" + robotId;
             if (liveRobotNode) {
                 if (liveRobotNode.objectName === expectedName) {
@@ -317,7 +236,7 @@ Item {
             }
             const node = component.createObject(sceneGroup, {
                 objectName: expectedName,
-                z: robotId === 2 ? 55 : 0
+                z: 0
             });
             if (!node) {
                 console.error("Failed to create robot instance for", robotId);
@@ -431,10 +350,6 @@ Item {
             }
             obstacleCounter = Math.max(obstacleCounter, maxId + 1);
             view.updateMonitorObstacles();
-        }
-
-        function openNinjaManualDialog() {
-            ninjaManualWindow.showPanel();
         }
 
         function openObstacleConfig(obstacle) {
@@ -562,13 +477,6 @@ Item {
         }
 
         Component {
-            id: liveNinjaComponent
-
-            Ninja {
-            }
-        }
-
-        Component {
             id: livePamiComponent
 
             Pami {
@@ -583,72 +491,9 @@ Item {
         }
 
         Component {
-            id: orderNinjaComponent
-
-            Ninja {
-            }
-        }
-
-        Component {
             id: orderPamiComponent
 
             Pami {
-            }
-        }
-
-        Component {
-            id: crateBlueComponent
-
-            Artifacts.CrateBlue {
-            }
-        }
-
-        Component {
-            id: crateYellowComponent
-
-            Artifacts.CrateYellow {
-            }
-        }
-
-        Component {
-            id: crateEmptyComponent
-
-            Artifacts.CrateEmpty {
-            }
-        }
-
-        Component {
-            id: cratesYBComponent
-
-            Artifacts.CratesYB {
-            }
-        }
-
-        Component {
-            id: cratesYBYBComponent
-
-            Artifacts.CratesYBYB {
-            }
-        }
-
-        Component {
-            id: cratesBBBBComponent
-
-            Artifacts.CratesBBBB {
-            }
-        }
-
-        Component {
-            id: cratesYYYYComponent
-
-            Artifacts.CratesYYYY {
-            }
-        }
-
-        Component {
-            id: cratesEEEComponent
-
-            Artifacts.CratesEEE {
             }
         }
 
@@ -726,156 +571,6 @@ Item {
                 materials: [
                     DefaultMaterial {
                         diffuseColor: "#ffeacc61"
-                    }
-                ]
-            }
-
-            Model {
-                id: granary
-
-                objectName: "Granary"
-                position: Qt.vector3d(775, 0, 27.5)
-                scale: Qt.vector3d(4.5, 18, 0.55)
-                source: "#Cube"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseColor: "#96643f"
-                    }
-                ]
-            }
-
-            Model {
-                id: granaryLeftBorder
-
-                objectName: "GranaryLeftBorder"
-                position: Qt.vector3d(775, 892.5, 62.5)
-                scale: Qt.vector3d(4.5, 0.15, 0.15)
-                source: "#Cube"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseColor: "#96643f"
-                    }
-                ]
-            }
-
-            Model {
-                id: granaryRightBorder
-
-                objectName: "GranaryRightBorder"
-                position: Qt.vector3d(775, -892.5, 62.5)
-                scale: Qt.vector3d(4.5, 0.15, 0.15)
-                source: "#Cube"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseColor: "#96643f"
-                    }
-                ]
-            }
-
-            Model {
-                id: granaryGround
-
-                objectName: "granaryGround"
-                position: Qt.vector3d(775, 0, 56)
-                scale: Qt.vector3d(4.5, 18, 0.55)
-                source: "#Rectangle"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseMap: Texture {
-                            source: view.granaryTextureSource
-                        }
-                    }
-                ]
-            }
-
-            Model {
-                id: thermometerBlue
-
-                eulerRotation: Qt.vector3d(0, -90, -90)
-                objectName: "thermometerBlue"
-                position: Qt.vector3d(-1022.1, -800, 24)
-                scale: Qt.vector3d(14, 0.7, 1)
-                source: "#Rectangle"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseMap: Texture {
-                            source: view.thermometerBlueTextureSource
-                        }
-                    }
-                ]
-            }
-
-            Model {
-                id: thermometerYellow
-
-                eulerRotation: Qt.vector3d(0, -90, -90)
-                objectName: "thermometerYellow"
-                position: Qt.vector3d(-1022.1, 800, 24)
-                scale: Qt.vector3d(14, 0.7, 1)
-                source: "#Rectangle"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseMap: Texture {
-                            source: view.thermometerYellowTextureSource
-                        }
-                    }
-                ]
-            }
-
-            Cursor {
-                id: cursorBlue
-
-                eulerRotation: Qt.vector3d(0, 0, 180)
-                objectName: "cursorBlue"
-                position: Qt.vector3d(-1023.5, -1300, 66)
-            }
-
-            Cursor {
-                id: cursorYellow
-
-                eulerRotation: Qt.vector3d(0, 0, 180)
-                objectName: "cursorYellow"
-                position: Qt.vector3d(-1023.5, 1300, 66)
-            }
-
-            Model {
-                id: cursorTextureBlue
-
-                eulerRotation: Qt.vector3d(0, -90, -90)
-                objectName: "cursorTextureBlue"
-                position: Qt.vector3d(-1040, 1300, 66)
-                scale: Qt.vector3d(1, 1.05, 1)
-                source: "#Rectangle"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseMap: Texture {
-                            source: view.cursorTextureSource
-                        }
-                    }
-                ]
-            }
-
-            Model {
-                id: cursorTextureYellow
-
-                eulerRotation: Qt.vector3d(0, -90, -90)
-                objectName: "cursorTextureYellow"
-                position: Qt.vector3d(-1040, -1300, 66)
-                scale: Qt.vector3d(1, 1.05, 1)
-                source: "#Rectangle"
-
-                materials: [
-                    DefaultMaterial {
-                        diffuseMap: Texture {
-                            source: view.cursorTextureSource
-                        }
                     }
                 ]
             }
@@ -1074,19 +769,6 @@ Item {
                 }
             }
 
-            Ninja {
-                id: ninjaManual
-
-                property bool dragging: false
-                property var windowSettings: null
-
-                eulerRotation.z: 180
-                objectName: "ninjaManual"
-                x: 955
-                y: 0
-                z: 55
-            }
-
             Pami {
                 id: pamiManual
 
@@ -1171,8 +853,6 @@ Item {
                     lastY = mouse.y;
                     if (draggedObject === robotManual && robotManualWindow.visible) {
                         robotManualWindow.syncFromRobot();
-                    } else if (draggedObject === ninjaManual && ninjaManualWindow.visible) {
-                        ninjaManualWindow.syncFromNinja();
                     } else if (draggedObject === pamiManual && pamiManualWindow.visible) {
                         pamiManualWindow.syncFromPami();
                     } else if (draggedObject === pami2Manual && pami2ManualWindow.visible) {
@@ -1226,12 +906,6 @@ Item {
                         clickPressY = mouse.y;
                         break;
                     }
-                    if (hitNode.objectName === "ninjaManual") {
-                        clickCandidate = ninjaManual;
-                        clickPressX = mouse.x;
-                        clickPressY = mouse.y;
-                        break;
-                    }
                     if (hitNode.objectName === "pamiManual") {
                         clickCandidate = pamiManual;
                         clickPressX = mouse.x;
@@ -1273,8 +947,6 @@ Item {
                     draggedObject = null;
                 } else if (clickCandidate === robotManual && mouse.button === Qt.LeftButton) {
                     view.openRobotManualDialog();
-                } else if (clickCandidate === ninjaManual && mouse.button === Qt.LeftButton) {
-                    view.openNinjaManualDialog();
                 } else if (clickCandidate === pamiManual && mouse.button === Qt.LeftButton) {
                     view.openPamiManualDialog();
                 } else if (clickCandidate === pami2Manual && mouse.button === Qt.LeftButton) {
@@ -1296,14 +968,6 @@ Item {
             parentWindow: view.Window.window
             robot: robotManual
             settings: robotManual.windowSettings
-        }
-
-        NinjaManualWindow {
-            id: ninjaManualWindow
-
-            ninja: ninjaManual
-            parentWindow: view.Window.window
-            settings: ninjaManual.windowSettings
         }
 
         PamiManualWindow {

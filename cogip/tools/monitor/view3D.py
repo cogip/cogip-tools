@@ -13,7 +13,6 @@ from cogip.tools.planner.table import TableEnum
 from . import logger
 from .artifacts.artifacts import add_artifacts
 from .obstacle import ObstacleStorage, ObstacleWindowSettings
-from .robots.ninja_manual import NinjaManual
 from .robots.pami_manual import PamiManual
 from .robots.robot import Robot
 from .robots.robot_manual import RobotManual
@@ -42,7 +41,6 @@ class View3DBackend(QObject):
         self.shm = SharedMemoryManager()
         self.shm.set_scene(self.root, self.view_item)
         self.robot_manual = RobotManual(self.view_item.findChild(QObject, "robotManual"))
-        self.ninja_manual = NinjaManual(self.view_item.findChild(QObject, "ninjaManual"))
         self.pami_manual = PamiManual(self.view_item.findChild(QObject, "pamiManual"))
         self.pami2_manual = PamiManual(self.view_item.findChild(QObject, "pami2Manual"))
         self.pami3_manual = PamiManual(self.view_item.findChild(QObject, "pami3Manual"))

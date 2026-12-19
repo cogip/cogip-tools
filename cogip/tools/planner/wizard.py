@@ -202,7 +202,7 @@ class GameWizard:
         message = {
             "name": "Game Wizard: Game - Starter Check",
             "type": "message",
-            "value": "Install PAMIs and NINJA, then insert starter in Robot",
+            "value": "Install PAMIs, then insert starter in Robot",
         }
         await self.planner.sio_ns.emit("wizard", message)
 
