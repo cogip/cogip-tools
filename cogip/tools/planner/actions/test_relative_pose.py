@@ -30,8 +30,6 @@ class TestRelativePoseAction(Action):
         self.planner.shared_properties.avoidance_strategy = AvoidanceStrategy.Disabled.val
         self.robot_width = self.planner.shared_properties.robot_width
         self.planner.shared_properties.robot_width = 0
-        self.planner.game_context.collection_areas.clear()
-        self.planner.game_context.pantries.clear()
         self.fixed_obstacles = self.planner.game_context.fixed_obstacles
         self.fixed_obstacles.clear()
 

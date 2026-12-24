@@ -182,9 +182,7 @@ class Planner:
         self._pose_order: pose.Pose | None = None
         self.pose_reached: bool = True
         self.blocked_counter: int = 0
-        # Background task spawned by the final action (e.g. NinjaAtTableAction's
-        # post-pose arm oscillation) that must outlive game_end but be cancelled
-        # on the next reset.
+        # Background task spawned by the final action that must outlive game_end but be cancelled on the next reset.
         self.final_action_task: asyncio.Task | None = None
         self.controller = self.default_controller
         self.game_wizard = GameWizard(self)
@@ -598,38 +596,6 @@ class Planner:
             shared_lock.finish_reading()
 
             if not self.shared_properties.disable_fixed_obstacles:
-                # Add artifact obstacles
-                for collection_area in self.game_context.collection_areas.values():
-                    if not collection_area.enabled:
-                        continue
-                    if not table.contains(collection_area, margin):
-                        continue
-                    self.shared_rectangle_obstacles.append(
-                        x=collection_area.x,
-                        y=collection_area.y,
-                        angle=collection_area.O or 0,
-                        length_x=collection_area.length + self.shared_properties.robot_width,
-                        length_y=collection_area.width + self.shared_properties.robot_width,
-                        bounding_box_margin=margin,
-                        id=collection_area.id.value,
-                    )
-
-                if self.robot_id == 1:
-                    for pantry in self.game_context.pantries.values():
-                        if not pantry.enabled:
-                            continue
-                        if not table.contains(pantry, margin):
-                            continue
-                        self.shared_rectangle_obstacles.append(
-                            x=pantry.x,
-                            y=pantry.y,
-                            angle=pantry.O or 0,
-                            length_x=pantry.length + self.shared_properties.robot_width,
-                            length_y=pantry.width + self.shared_properties.robot_width,
-                            bounding_box_margin=margin,
-                            id=pantry.id.value,
-                        )
-
                 # Add fixed obstacles
                 for fixed_obstacle in self.game_context.fixed_obstacles.values():
                     if not fixed_obstacle.enabled:

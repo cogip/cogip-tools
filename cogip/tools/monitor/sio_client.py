@@ -332,50 +332,8 @@ class SocketioClient(QtCore.QObject):
             logger.info(f"Servo ID: {servo_id}, Position: {position}")
 
             match (servo_id, position):
-                case (SCServoEnum.FRONT_ARM_LEFT, 2):
-                    orientation = 90
-                case (SCServoEnum.FRONT_ARM_LEFT, 1):
-                    orientation = 30
-                case (SCServoEnum.FRONT_ARM_LEFT, 0):
+                case (SCServoEnum.UNDEFINED, 0):
                     orientation = 0
-                case (SCServoEnum.FRONT_ARM_RIGHT, 2):
-                    orientation = -90
-                case (SCServoEnum.FRONT_ARM_RIGHT, 1):
-                    orientation = -30
-                case (SCServoEnum.FRONT_ARM_RIGHT, 0):
-                    orientation = 0
-                case (SCServoEnum.BACK_ARM_LEFT, 2):
-                    orientation = -90
-                case (SCServoEnum.BACK_ARM_LEFT, 1):
-                    orientation = -30
-                case (SCServoEnum.BACK_ARM_LEFT, 0):
-                    orientation = 0
-                case (SCServoEnum.BACK_ARM_RIGHT, 2):
-                    orientation = 90
-                case (SCServoEnum.BACK_ARM_RIGHT, 1):
-                    orientation = 30
-                case (SCServoEnum.BACK_ARM_RIGHT, 0):
-                    orientation = 0
-                case (SCServoEnum.NINJA_ARM_LEFT, 0):
-                    orientation = 0
-                case (SCServoEnum.NINJA_ARM_LEFT, 1):
-                    orientation = -90
-                case (SCServoEnum.NINJA_ARM_LEFT, 2):
-                    orientation = -180
-                case (SCServoEnum.NINJA_ARM_LEFT, 3):
-                    orientation = -270
-                case (SCServoEnum.NINJA_ARM_LEFT, 4):
-                    orientation = -135
-                case (SCServoEnum.NINJA_ARM_RIGHT, 0):
-                    orientation = 0
-                case (SCServoEnum.NINJA_ARM_RIGHT, 1):
-                    orientation = 90
-                case (SCServoEnum.NINJA_ARM_RIGHT, 2):
-                    orientation = 180
-                case (SCServoEnum.NINJA_ARM_RIGHT, 3):
-                    orientation = 270
-                case (SCServoEnum.NINJA_ARM_RIGHT, 4):
-                    orientation = 135
                 case _:
                     logger.warning(f"Unknown servo ID: {servo_id} or position: {position}")
                     return

@@ -32,8 +32,7 @@ class ActuatorBase(BaseModel):
 class PositionalActuatorEnum(IntEnum):
     """Enum defining positional actuators IDs"""
 
-    FRONT_LIFT = 0
-    BACK_LIFT = 1
+    UNDEFINED = 0
 
 
 class PositionalActuatorCommand(BaseModel):
@@ -156,6 +155,5 @@ ActuatorCommand = PositionalActuatorCommand
 
 # Actuator limits
 actuator_limits: dict[IntEnum, tuple[int, int]] = {
-    PositionalActuatorEnum.FRONT_LIFT: (0, 200),
-    PositionalActuatorEnum.BACK_LIFT: (0, 200),
+    PositionalActuatorEnum.UNDEFINED: (0, 200),
 }

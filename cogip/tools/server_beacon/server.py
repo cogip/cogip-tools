@@ -105,8 +105,6 @@ class Server:
                 match robot_id:
                     case 1:
                         position = StartPositionEnum.Top
-                    case 2:
-                        position = StartPositionEnum.NINJA
                     case 3:
                         position = StartPositionEnum.PAMI3
                     case 4:
