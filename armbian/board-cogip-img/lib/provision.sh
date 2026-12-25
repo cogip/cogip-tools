@@ -20,6 +20,7 @@ _cogip_provision_files() {
     [ -f "${env}-${BOARD}" ] && env="${env}-${BOARD}"
     sudo install -m 644 "${env}" "${m}/etc/environment"
     sudo sed -i "s/809ROBOT_ID/809${ROBOT_ID}/g" "${m}/etc/environment"
+    sudo sed -i "s/PAMIROBOT_ID/PAMI${ROBOT_ID}/g" "${m}/etc/environment"
     sudo grep -q '^ROBOT_ID=' "${m}/etc/environment" || sudo sed -i "1i ROBOT_ID=${ROBOT_ID}" "${m}/etc/environment"
     [ -f "${m}/root/start_chromium.sh" ] && sudo sed -i "s/808ROBOT_ID/808${ROBOT_ID}/g" "${m}/root/start_chromium.sh"
 
