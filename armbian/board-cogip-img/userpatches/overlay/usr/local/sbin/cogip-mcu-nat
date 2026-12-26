@@ -1,0 +1,19 @@
+#!/bin/sh
+# Forward UDP port 90<addr> on wlan0 to the TFTP updater of the MCU board at
+# 192.168.3.<addr>, so `make flash-net NET_GATEWAY=<robot IP>` reaches each
+# robot's boards from the shared network.
+set -e
+# MCU board addresses: mcu-firmware FW_UPDATE_IP_BASE (one block of 10 per
+# application, robot-motion-control 10) + BOARD_INSTANCE (0..9)
+MCU_ADDRS="$(seq 10 99)"
+
+sysctl -q -w net.ipv4.ip_forward=1
+iptables -t nat -C POSTROUTING -o eth0 -j MASQUERADE 2>/dev/null ||
+    iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+# TFTP answers from a new port: the conntrack helper follows it through the NAT
+iptables -t raw -C PREROUTING -i wlan0 -p udp --dport 9010:9099 -j CT --helper tftp 2>/dev/null ||
+    iptables -t raw -A PREROUTING -i wlan0 -p udp --dport 9010:9099 -j CT --helper tftp
+for a in ${MCU_ADDRS}; do
+    iptables -t nat -C PREROUTING -i wlan0 -p udp --dport "90${a}" -j DNAT --to-destination "192.168.3.${a}:69" 2>/dev/null ||
+        iptables -t nat -A PREROUTING -i wlan0 -p udp --dport "90${a}" -j DNAT --to-destination "192.168.3.${a}:69"
+done

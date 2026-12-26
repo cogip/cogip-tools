@@ -53,6 +53,11 @@ configuration, the hostname and the Wi-Fi address:
 On the robots, the wired port `eth0` is the fixed `192.168.3.1/24`, the link to
 the MCU board.
 
+On robots 2 and up, the MCU board is `192.168.3.10` and logs to the
+robot host syslog (`journalctl -t robot-motion-control`). The host forwards UDP
+port 9010 to the board TFTP updater, so the firmware can be flashed from the
+Wi-Fi network: `make flash-net NET_GATEWAY=192.168.2.103` (ROBOT_ID 3).
+
 ## Wi-Fi
 
 The robots connect to the beacon network as a Wi-Fi client, with the static IP
