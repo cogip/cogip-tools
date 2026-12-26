@@ -141,7 +141,8 @@ refuses the host system disk and asks for `oui` before writing.
 
 The images ship [cukinia](https://github.com/savoirfairelinux/cukinia) with
 tests driven by the image's own configuration: services, Wi-Fi and Ethernet
-addresses, CAN, serial ports, GPIO lines, I2C devices and board-specific checks.
+addresses, CAN, the MCU (network, CAN game reset, boot and OTOS from its syslog),
+serial ports, GPIO lines, I2C devices and board-specific checks.
 They run once the boot is over:
 
 ```sh
