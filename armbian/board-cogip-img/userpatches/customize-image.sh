@@ -37,6 +37,7 @@ libsqlite3-dev
 libssl-dev
 libsystemd-dev
 llvm
+net-tools
 openocd
 picocom
 rsyslog
