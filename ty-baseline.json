@@ -911,14 +911,6 @@
         "lineCount": 1
       }
     ],
-    "cogip/tools/cpp_cython_example/__main__.py": [
-      {
-        "rule": "missing-module-member",
-        "startColumn": 46,
-        "endColumn": 61,
-        "lineCount": 1
-      }
-    ],
     "cogip/tools/dashboard/__main__.py": [
       {
         "rule": "invalid-argument-type",
