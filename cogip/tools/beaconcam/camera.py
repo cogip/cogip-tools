@@ -89,7 +89,7 @@ class CameraHandler:
             self._camera_capture = None
             return
 
-        fourcc = cv2.VideoWriter_fourcc(*self.settings.camera_codec.value)
+        fourcc = cv2.VideoWriter_fourcc(*self.settings.camera_codec.value)  # ty: ignore[missing-attribute]
         ret = self._camera_capture.set(cv2.CAP_PROP_FOURCC, fourcc)
         if not ret:
             logger.warning(f"Video codec {self.settings.camera_codec} not supported")
@@ -237,7 +237,7 @@ class CameraHandler:
         logger.info(f"Start recording video in {self.record_filename}")
         self.record_writer = cv2.VideoWriter(
             str(self.record_filename),
-            cv2.VideoWriter_fourcc(*"mp4v"),
+            cv2.VideoWriter_fourcc(*"mp4v"),  # ty: ignore[missing-attribute]
             self._frame_rate,
             (self.settings.camera_width, self.settings.camera_height),
         )

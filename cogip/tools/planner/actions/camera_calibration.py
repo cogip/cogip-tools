@@ -2,7 +2,6 @@ import asyncio
 from typing import TYPE_CHECKING
 
 from cogip.models.models import CameraExtrinsicParameters
-from cogip.tools.planner import actuators
 from cogip.tools.planner.actions.action import Action
 from cogip.tools.planner.actions.action_align import AlignTopCornerAction
 from cogip.tools.planner.actions.strategy import Strategy
@@ -126,10 +125,6 @@ class CameraCalibrationAction(Action):
     async def before_action(self):
         self.disable_fixed_obstacles_backup = self.planner.shared_properties.disable_fixed_obstacles
         self.planner.shared_properties.disable_fixed_obstacles = True
-        await actuators.front_arms_open(self.planner)
-        await actuators.front_lift_mid(self.planner)
-        await actuators.back_arms_open(self.planner)
-        await actuators.back_lift_mid(self.planner)
         start_position = self.planner.start_positions.get()
         self.poses.append(
             Pose(
@@ -146,10 +141,6 @@ class CameraCalibrationAction(Action):
 
     async def after_action(self):
         self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
-        await actuators.front_arms_close(self.planner)
-        await actuators.front_lift_down(self.planner)
-        await actuators.back_arms_close(self.planner)
-        await actuators.back_lift_down(self.planner)
 
         x = 0
         y = 0

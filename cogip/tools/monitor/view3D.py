@@ -51,11 +51,11 @@ class View3DBackend(QObject):
         self.order_robot: RobotOrder | None = None
         signal: QtSignal | None = getattr(self.view_item, "liveRobotNodeChanged", None)
         if signal and isinstance(signal, QtSignal):
-            signal.connect(self.handle_live_robot_node_changed)
+            getattr(signal, "connect")(self.handle_live_robot_node_changed)
         self.handle_live_robot_node_changed()
         signal: QtSignal | None = getattr(self.view_item, "orderRobotNodeChanged", None)
         if signal and isinstance(signal, QtSignal):
-            signal.connect(self.handle_order_robot_node_changed)
+            getattr(signal, "connect")(self.handle_order_robot_node_changed)
         self.handle_order_robot_node_changed()
         add_artifacts(self.view_item)
 

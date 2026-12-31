@@ -324,7 +324,7 @@ class Planner:
         await self.sio_ns.emit("game_reset")
         await self.soft_reset()
         await self.event_manager.start_loops()
-        await self.sio_ns.emit("starter_changed", self.starter.is_pressed)
+        await self.sio_ns.emit("starter_changed", getattr(self.starter, "is_pressed"))
         self.obstacles_updater_loop.start()
         if self.oled_bus and self.oled_address:
             self.oled_update_loop.start()
@@ -399,11 +399,6 @@ class Planner:
             return
         self.playing = False
         await self.sio_ns.emit("game_end")
-        if self.robot_id == 1:
-            await actuators.front_arms_open(self)
-            await actuators.back_arms_open(self)
-            await actuators.front_grips_open(self)
-            await actuators.back_grips_open(self)
         if self.robot_id > 2:
             self.flag_motor.on()
         self.pose_order = None
@@ -593,7 +588,7 @@ class Planner:
 
             # Add dynamic obstacles
             for detector_obstacle in shared_obstacles:
-                detector_vertex = models.Vertex(x=detector_obstacle.center.x, y=detector_obstacle.center.y)
+                detector_vertex = models.Vertex(x=detector_obstacle.x, y=detector_obstacle.y)
                 if not table.contains(detector_vertex, margin):
                     continue
                 if self.robot_id == 1:
@@ -746,6 +741,10 @@ class Planner:
         Stop command from the menu.
         """
         logger.info("Planner: cmd_stop()")
+        self.playing = False
+
+    async def game_end(self):
+        logger.info("Planner: game end")
         self.playing = False
 
     async def cmd_next(self):

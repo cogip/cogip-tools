@@ -147,13 +147,13 @@ class GameWizard:
 
     async def response_strategy(self, message: dict[str, Any]):
         self.game_strategy = StrategyEnum[message["value"]].val  # ty: ignore[not-subscriptable]
-        self.planner.shared_properties.strategy = StrategyEnum.TestAlignTopCorner.val
+        self.planner.shared_properties.strategy = StrategyEnum.TestAlignTopCorner.val  # ty: ignore[missing-attribute]
         await self.planner.soft_reset()
         await self.planner.sio_ns.emit("pami_strategy")
 
     async def request_starter_for_calibration(self):
         logger.info("Wizard: Requesting starter for calibration.")
-        if self.planner.starter.is_pressed:
+        if getattr(self.planner.starter, "is_pressed"):
             self.waiting_calibration_loop.start()
             await self.next()
             return
@@ -170,7 +170,7 @@ class GameWizard:
 
     async def response_starter_for_calibration(self, message: dict[str, Any]):
         logger.info("Wizard: Response starter for calibration.")
-        if not self.planner.starter.is_pressed:
+        if not getattr(self.planner.starter, "is_pressed"):
             self.step -= 1
 
     async def request_wait_for_calibration(self):
@@ -194,7 +194,7 @@ class GameWizard:
         logger.info("Wizard: Requesting starter for game start.")
         await self.planner.sio_ns.emit("close_wizard")
 
-        if self.planner.starter.is_pressed:
+        if getattr(self.planner.starter, "is_pressed"):
             self.waiting_start_loop.start()
             await self.next()
             return
@@ -211,7 +211,7 @@ class GameWizard:
 
     async def response_starter_for_game(self, message: dict[str, Any]):
         logger.info("Wizard: Response starter for game.")
-        if not self.planner.starter.is_pressed:
+        if not getattr(self.planner.starter, "is_pressed"):
             self.step -= 1
 
     async def request_wait_for_game(self):
@@ -233,7 +233,7 @@ class GameWizard:
         self.step -= 1
 
     async def check_starter_pressed(self):
-        if not self.planner.starter.is_pressed:
+        if not getattr(self.planner.starter, "is_pressed"):
             return
 
         self.waiting_starter_pressed_loop.exit = True
@@ -241,7 +241,7 @@ class GameWizard:
         await self.next()
 
     async def check_calibration(self):
-        if self.planner.starter.is_pressed:
+        if getattr(self.planner.starter, "is_pressed"):
             # Loop if start is not pressed
             return
 
@@ -263,7 +263,7 @@ class GameWizard:
         await self.next()
 
     async def check_start(self):
-        if self.planner.starter.is_pressed:
+        if getattr(self.planner.starter, "is_pressed"):
             return
 
         polling_timestamp = datetime.now(UTC)

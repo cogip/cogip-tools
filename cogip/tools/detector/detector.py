@@ -123,6 +123,7 @@ class Detector:
 
         self.lidar: LDLidarDriver | YDLidar | None = None
         self.clusters: list[NDArray] = []
+        self.retry_connection: bool = False
 
         self.obstacles_updater_loop = ThreadLoop(
             "Obstacles updater loop",

@@ -275,7 +275,7 @@ def main_opt(
             help="Default strategy on startup",
             envvar="PLANNER_STRATEGY",
         ),
-    ] = StrategyEnum.TestBackAndForth,
+    ] = StrategyEnum.TestBackAndForth,  # ty: ignore[missing-attribute]
     start_position: Annotated[
         StartPositionEnum,
         typer.Option(

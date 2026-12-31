@@ -72,14 +72,14 @@ class Robot:
                     self.lidar_ray_nodes[index] = q_object
 
                     try:
-                        signal_distance_changed: QtSignalInstance = q_object.distanceChanged
+                        signal_distance_changed = getattr(q_object, "distanceChanged")
                         if isinstance(signal_distance_changed, QtSignalInstance):
                             signal_distance_changed.connect(partial(self.handle_distance_changed, index))
                     except AttributeError:
                         continue
 
                 try:
-                    signal_post_lidar_update: QtSignalInstance = self.view.postLidarUpdate
+                    signal_post_lidar_update = getattr(self.view, "postLidarUpdate")
                     if isinstance(signal_post_lidar_update, QtSignalInstance):
                         signal_post_lidar_update.connect(self.post_lidar_update)
                 except AttributeError:
@@ -106,7 +106,7 @@ class Robot:
         """
         self.root.setProperty("x", pose_current.x)
         self.root.setProperty("y", pose_current.y)
-        self.root.setProperty("eulerRotation", QVector3D(0, 0, pose_current.O))
+        self.root.setProperty("eulerRotation", QVector3D(0, 0, pose_current.O or 0))
 
     def handle_distance_changed(self, index: int) -> None:
         q_object = self.lidar_ray_nodes.get(index)

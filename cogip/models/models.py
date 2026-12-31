@@ -301,7 +301,7 @@ class DynObstacleRect(BaseModel):
         """
         Hash function to allow this class to be used as a key in a dict.
         """
-        return hash((type(self),) + tuple(self.__root__))
+        return hash((type(self), self.x, self.y, self.angle))
 
 
 class DynRoundObstacle(BaseModel):
@@ -336,7 +336,7 @@ class DynRoundObstacle(BaseModel):
         """
         Hash function to allow this class to be used as a key in a dict.
         """
-        return hash((type(self),) + tuple(self.__root__))
+        return hash((type(self), self.x, self.y, self.radius, tuple(self.bb)))
 
 
 DynObstacle = DynRoundObstacle | DynObstacleRect

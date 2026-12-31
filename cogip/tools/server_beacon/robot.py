@@ -179,13 +179,13 @@ class Robot:
                     strategy: actions.StrategyEnum | None = None  # ty: ignore[invalid-type-form, unsupported-operator]
                     match robot_id:
                         case 3:
-                            strategy = actions.StrategyEnum.Pami3
+                            strategy = actions.StrategyEnum.Pami3  # ty: ignore[missing-attribute]
                         case 4:
-                            strategy = actions.StrategyEnum.Pami4
+                            strategy = actions.StrategyEnum.Pami4  # ty: ignore[missing-attribute]
                         case 5:
-                            strategy = actions.StrategyEnum.Pami5
+                            strategy = actions.StrategyEnum.Pami5  # ty: ignore[missing-attribute]
                         case 6:
-                            strategy = actions.StrategyEnum.Pami6
+                            strategy = actions.StrategyEnum.Pami6  # ty: ignore[missing-attribute]
 
                     if strategy:
                         logger.info(f"Sending strategy {strategy.name} to robot {robot_id}")

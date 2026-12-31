@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 from cogip import models
 from cogip.cpp.libraries.models import MotionDirection
 from cogip.models import Camp
-from cogip.tools.planner import actuators
 from cogip.tools.planner.actions.action import Action
 from cogip.tools.planner.actions.strategy import Strategy
 from cogip.tools.planner.avoidance.avoidance import AvoidanceStrategy
@@ -81,8 +80,6 @@ class AlignTopCornerAction(Action):
 
     async def before_align_top(self):
         self.logger.info(f"{self.name}: before_align_top")
-        await actuators.front_lift_mid(self.planner)
-        await actuators.back_lift_mid(self.planner)
 
     async def after_align_top(self):
         self.logger.info(f"{self.name}: after_align_top")
@@ -192,8 +189,6 @@ class AlignTopCornerAction(Action):
 
     async def after_final_pose(self):
         self.logger.info(f"{self.name}: after_final_pose")
-        await actuators.front_lift_down(self.planner)
-        await actuators.back_lift_down(self.planner)
 
     async def after_action(self):
         self.logger.info(f"{self.name}: after_action")
