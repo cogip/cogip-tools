@@ -10,6 +10,7 @@ from time import sleep
 import cv2
 import polling2
 import socketio
+import socketio.exceptions
 
 from cogip.tools.camera.arguments import CameraName, VideoCodec
 from cogip.tools.camera.camera import Camera, RPiCamera, SimCamera, USBCamera

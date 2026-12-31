@@ -459,5 +459,4 @@ def get_camera_position_in_robot(
         roll=rvec_cr_degrees[0],
         pitch=rvec_cr_degrees[1],
         yaw=rvec_cr_degrees[2],
-        angle=rvec_cr_degrees[2],  # Backward compatibility
     )

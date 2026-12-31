@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import polling2
 import socketio
+import socketio.exceptions
 
 from cogip import logger
 from .codecs import VideoCodec

@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from datetime import datetime
 from multiprocessing.shared_memory import SharedMemory
 from pathlib import Path
@@ -35,7 +36,7 @@ class CameraServer:
         self.settings = Settings()
         CameraServer._exiting = False
 
-        self.app = FastAPI(title="COGIP Beacon Camera Streamer", debug=False)
+        self.app = FastAPI(title="COGIP Beacon Camera Streamer", lifespan=self.lifespan, debug=False)
         self.register_endpoints()
 
         UvicornServer.handle_exit = self.handle_exit
@@ -87,28 +88,20 @@ class CameraServer:
             yield bytes(last_frame.buf)
             yield b"\r\n"
 
+    @asynccontextmanager
+    async def lifespan(self, app: FastAPI):
+        Thread(
+            target=lambda: polling2.poll(
+                self.camera_connect,
+                step=1,
+                poll_forever=True,
+            ),
+            daemon=True,
+        ).start()
+        yield
+        CameraServer._exiting = True
+
     def register_endpoints(self) -> None:
-        @self.app.on_event("startup")
-        async def startup_event():
-            """
-            Function called at FastAPI server startup.
-            """
-            # Poll in background to wait for camera server connection through shared memory.
-            Thread(
-                target=lambda: polling2.poll(
-                    self.camera_connect,
-                    step=1,
-                    poll_forever=True,
-                )
-            ).start()
-
-        @self.app.on_event("shutdown")
-        async def shutdown_event():
-            """
-            Function called at FastAPI server shutdown.
-            """
-            pass
-
         @self.app.get("/")
         def index():
             """

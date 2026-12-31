@@ -9,10 +9,11 @@ from datetime import UTC, datetime
 from functools import partial
 from multiprocessing import Manager, Process
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock
 
 import socketio
+import socketio.exceptions
 from colorzero import Color
 from gpiozero import RGBLED, Button, OutputDevice
 from gpiozero.pins.mock import MockFactory
@@ -674,10 +675,14 @@ class Planner:
 
         if cmd == "config":
             # Get JSON Schema
-            schema_with_values = properties_schema.copy()
-            # Add current values in JSON Schema
-            for prop in schema_with_values["properties"]:
-                schema_with_values["properties"][prop]["value"] = getattr(self.shared_properties, prop)
+            properties_with_values: dict[str, dict[str, Any]] = {}
+            for prop, definition in properties_schema["properties"].items():
+                properties_with_values[prop] = cast(dict[str, Any], definition)
+                properties_with_values[prop]["value"] = getattr(self.shared_properties, prop)
+            schema_with_values: dict[str, Any] = {
+                **properties_schema,
+                "properties": properties_with_values,
+            }
             # Send config
             await self.sio_ns.emit("config", schema_with_values)
             return

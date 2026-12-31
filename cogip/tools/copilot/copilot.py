@@ -3,6 +3,7 @@ import time
 import traceback
 
 import socketio
+import socketio.exceptions
 from google.protobuf.json_format import MessageToDict
 from pydantic import TypeAdapter
 
