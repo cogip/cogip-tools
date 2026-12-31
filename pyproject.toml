@@ -65,7 +65,8 @@ dev = [
     "PySide6==6.12.1",
     "rich==15.0.0",
     "ruff==0.17.8",
-    "toposort==1.10"
+    "toposort==1.10",
+    "ty==1.5.0",
 ]
 
 [project.urls]
@@ -105,17 +106,17 @@ python-preference = "only-managed"
 logging.level = "DEBUG"
 build-dir = "build/{wheel_tag}"
 wheel.py-api = "cp313"
-build.verbose = true
-editable.verbose = true
-install.strip = false
-cmake.version = "==4.0"
-cmake.build-type = "Release" # Can be Debug, Release, MinSizeRel, RelWithDebInfo
 wheel.packages = ["cogip"]
 wheel.exclude = [
     "*.pyx",
     "*.cpp",
     "*.proto",
 ]
+build.verbose = true
+editable.verbose = true
+install.strip = false
+cmake.version = "==4.0"
+cmake.build-type = "Release" # Can be Debug, Release, MinSizeRel, RelWithDebInfo
 sdist.exclude = [
     "assets",
     "docker-compose.yml",
@@ -165,3 +166,13 @@ quote-style = "double"
 indent-style = "space"
 skip-magic-trailing-comma = false
 line-ending = "auto"
+
+[tool.ty.project-manager]
+project = "uv"
+
+[tool.ty.src]
+exclude = [
+    "**/*.pyi",
+]
+
+[tool.ty.rules]
