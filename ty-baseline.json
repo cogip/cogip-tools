@@ -55,30 +55,6 @@
         "lineCount": 1
       }
     ],
-    "cogip/protobuf/PB_PathPose_pb2.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 7,
-        "endColumn": 35,
-        "lineCount": 1
-      }
-    ],
-    "cogip/protobuf/PB_PowerSupply_pb2.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 7,
-        "endColumn": 49,
-        "lineCount": 1
-      }
-    ],
-    "cogip/protobuf/PB_State_pb2.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 7,
-        "endColumn": 37,
-        "lineCount": 1
-      }
-    ],
     "cogip/scservo_async_sdk/driver.py": [
       {
         "rule": "missing-union-attribute",

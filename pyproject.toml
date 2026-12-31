@@ -173,6 +173,7 @@ project = "uv"
 [tool.ty.src]
 exclude = [
     "**/*.pyi",
+    "cogip/protobuf/*_pb2.py",
 ]
 
 [tool.ty.rules]
