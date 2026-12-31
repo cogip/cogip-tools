@@ -123,7 +123,7 @@ class Planner:
         self.debug = debug
 
         self.shared_memory: SharedMemory | None = None
-        self.shared_properties: SharedProperties | None = None
+        self.shared_properties: SharedProperties
         self.shared_pose_current_lock: WritePriorityLock | None = None
         self.shared_pose_current_buffer: SharedPoseBuffer | None = None
         self.shared_table_limits: NDArray | None = None
@@ -139,9 +139,6 @@ class Planner:
         self.shared_avoidance_path: SharedPoseOrderList | None = None
         self.shared_avoidance_path_lock: WritePriorityLock | None = None
         self.create_shared_memory()
-
-        # Fix type checker after shared memory creation
-        self.shared_properties: SharedProperties
 
         # Update shared memory properties
         self.shared_properties.robot_id = robot_id
@@ -279,7 +276,6 @@ class Planner:
             self.shared_table_limits = None
             self.shared_pose_current_buffer = None
             self.shared_pose_current_lock = None
-            self.shared_properties = None
             self.shared_memory = None
 
     async def connect(self):
@@ -321,6 +317,8 @@ class Planner:
         logger.info("Planner: start")
         self.loop = asyncio.get_running_loop()
         self.create_shared_memory()
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_exiting = False
         # Send game_reset to FW before start_pose emitted by soft_reset or it will be ignored
         await self.sio_ns.emit("game_reset")
@@ -380,10 +378,14 @@ class Planner:
             self.starter_release_timestamp = None
         await self.set_controller(self.default_controller, True)
         table = get_table(self.shared_properties.table)
+        if self.shared_table_limits is None:
+            raise RuntimeError("Planner shared table limits are not initialized")
         self.shared_table_limits[0] = table.x_min
         self.shared_table_limits[1] = table.x_max
         self.shared_table_limits[2] = table.y_min
         self.shared_table_limits[3] = table.y_max
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_has_pose_order = False
         self.shared_memory.avoidance_has_new_pose_order = False
         self.flag_motor.off()
@@ -467,6 +469,8 @@ class Planner:
     def pose_order(self, new_pose: pose.Pose | None):
         logger.info(f"Planner: pose_order={new_pose.path_pose if new_pose else None}")
         self._pose_order = new_pose
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_has_pose_order = False
         if new_pose is None:
             self.shared_memory.avoidance_has_new_pose_order = False
@@ -507,6 +511,8 @@ class Planner:
         if self.pose_order:
             await self.pose_order.act_intermediate_pose()
             self.pose_order.path_pose.to_shared(self.shared_avoidance_pose_order)
+            if self.shared_memory is None:
+                raise RuntimeError("Planner shared memory is not initialized")
             self.shared_memory.avoidance_has_new_pose_order = True
 
     async def next_pose_in_action(self):
@@ -587,7 +593,8 @@ class Planner:
 
             # Add dynamic obstacles
             for detector_obstacle in shared_obstacles:
-                if not table.contains(detector_obstacle, margin):
+                detector_vertex = models.Vertex(x=detector_obstacle.center.x, y=detector_obstacle.center.y)
+                if not table.contains(detector_vertex, margin):
                     continue
                 if self.robot_id == 1:
                     radius = self.shared_properties.obstacle_radius
@@ -889,8 +896,8 @@ class Planner:
                 if self.shared_properties.start_position == new_start_position:
                     return
                 if not self.start_positions.is_valid(new_start_position):
-                    message = f"Start position {new_start_position.name} invalid in current table and camp"
-                    logger.warning(f"Wizard: {message}")
+                    error_message = f"Start position {new_start_position.name} invalid in current table and camp"
+                    logger.warning(f"Wizard: {error_message}")
                     await self.sio_ns.emit(
                         "wizard",
                         {

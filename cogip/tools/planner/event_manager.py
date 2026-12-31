@@ -111,10 +111,11 @@ class EventManager:
                     continue
 
                 now = datetime.now(UTC)
-                self.planner.game_context.countdown = (
+                countdown = (
                     self.planner.game_context.game_duration
                     - (now - self.planner.countdown_start_timestamp).total_seconds()
                 )
+                self.planner.game_context.countdown = int(countdown)
 
                 logger.info(f"Planner: countdown = {self.planner.game_context.countdown: 3.2f}")
                 if (

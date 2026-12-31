@@ -137,7 +137,7 @@ class SioEvents(socketio.AsyncClientNamespace):
         pb_actuator_init: PB_ActuatorInit | None = None
         if actuator_id is not None:
             pb_actuator_init = PB_ActuatorInit()
-            pb_actuator_init.id = actuator_id
+            pb_actuator_init.id = int(actuator_id)  # ty: ignore[invalid-assignment]
         await self.copilot.pbcom.send_can_message(copilot.actuator_init_uuid, pb_actuator_init)
 
     async def on_set_controller(self, controller: int):
@@ -146,7 +146,7 @@ class SioEvents(socketio.AsyncClientNamespace):
         Forward to firmware.
         """
         pb_controller = PB_Controller()
-        pb_controller.id = controller
+        pb_controller.id = int(controller)  # ty: ignore[invalid-assignment]
         await self.copilot.pbcom.send_can_message(copilot.controller_uuid, pb_controller)
 
     async def on_game_start(self):

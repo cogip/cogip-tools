@@ -25,7 +25,7 @@ class GameContext:
             self.fixed_obstacles: dict[FixedObstacleID, FixedObstacle] = {}
             self.positional_actuator_states: dict[PositionalActuatorEnum, PositionalActuator] = {}
             self.bool_sensor_states: dict[BoolSensorEnum, BoolSensor] = {}
-            self.emulated_actuator_states: set[PositionalActuatorEnum] = {}
+            self.emulated_actuator_states: set[PositionalActuatorEnum] = set()
             self.reset()
 
     def reset(self):

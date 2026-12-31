@@ -73,7 +73,7 @@ class Copilot:
     Main copilot class.
     """
 
-    loop: asyncio.AbstractEventLoop = None  # Event loop to use for all coroutines
+    loop: asyncio.AbstractEventLoop | None = None  # Event loop to use for all coroutines
 
     def __init__(self, server_url: str, id: int, can_channel: str, can_bitrate: int, canfd_data_bitrate: int):
         """

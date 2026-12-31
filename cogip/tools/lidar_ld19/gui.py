@@ -35,7 +35,7 @@ class LidarObstacleTracker:
         self.update_interval = update_interval
         self.view_radius = 2500
         self.clusters: list[NDArray] = []
-        self.obstacle_properties: list[tuple[float, float, float, float]] = []
+        self.obstacle_properties: list[tuple[float, float, float]] = []
 
         # Initialize plot and data containers
         self.fig, self.ax = plt.subplots(figsize=(10, 10))

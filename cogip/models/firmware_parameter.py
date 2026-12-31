@@ -146,7 +146,22 @@ class FirmwareParameter(BaseModel):
             The type of the firmware parameter remains unchanged. The content must be
             compatible with the existing parameter type.
         """
-        self.value_obj.content = content
+        if isinstance(self.value_obj, FirmwareParameterFloat | FirmwareParameterDouble):
+            if isinstance(content, bool) or not isinstance(content, float | int):
+                raise TypeError("Float firmware parameters require a float or integer value")
+            self.value_obj.content = float(content)
+        elif isinstance(self.value_obj, FirmwareParameterInt32 | FirmwareParameterInt64):
+            if isinstance(content, bool) or not isinstance(content, int):
+                raise TypeError("Signed integer firmware parameters require an integer value")
+            self.value_obj.content = content
+        elif isinstance(self.value_obj, FirmwareParameterUInt32 | FirmwareParameterUInt64):
+            if isinstance(content, bool) or not isinstance(content, int) or content < 0:
+                raise TypeError("Unsigned integer firmware parameters require a non-negative integer value")
+            self.value_obj.content = content
+        elif isinstance(self.value_obj, FirmwareParameterBool):
+            if not isinstance(content, bool):
+                raise TypeError("Boolean firmware parameters require a boolean value")
+            self.value_obj.content = content
 
     def pb_copy(self, message: PB_ParameterSetRequest | PB_ParameterGetRequest) -> None:
         """Copy values to Protobuf message"""

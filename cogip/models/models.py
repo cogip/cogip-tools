@@ -198,10 +198,10 @@ class PathPose(Pose):
         """
         pb_path_pose.pose.x = round(self.x)
         pb_path_pose.pose.y = round(self.y)
-        pb_path_pose.pose.O = round(self.O)  # noqa
+        pb_path_pose.pose.O = round(self.O) if self.O is not None else 0
         pb_path_pose.max_speed_ratio_linear = self.max_speed_linear
         pb_path_pose.max_speed_ratio_angular = self.max_speed_angular
-        pb_path_pose.motion_direction = self.motion_direction.value
+        pb_path_pose.motion_direction = int(self.motion_direction.value)  # ty: ignore[invalid-assignment]
         pb_path_pose.bypass_anti_blocking = self.bypass_anti_blocking
         pb_path_pose.timeout_ms = self.timeout_ms
         pb_path_pose.bypass_final_orientation = self.bypass_final_orientation
@@ -218,10 +218,10 @@ class PathPose(Pose):
             return
         shared_pose_order.x = round(self.x)
         shared_pose_order.y = round(self.y)
-        shared_pose_order.angle = round(self.O)  # noqa
+        shared_pose_order.angle = round(self.O) if self.O is not None else 0
         shared_pose_order.max_speed_linear = self.max_speed_linear
         shared_pose_order.max_speed_angular = self.max_speed_angular
-        shared_pose_order.motion_direction = self.motion_direction.value
+        shared_pose_order.motion_direction = self.motion_direction
         shared_pose_order.bypass_anti_blocking = self.bypass_anti_blocking
         shared_pose_order.bypass_final_orientation = self.bypass_final_orientation
         shared_pose_order.timeout_ms = self.timeout_ms

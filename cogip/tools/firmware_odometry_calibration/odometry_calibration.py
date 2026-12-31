@@ -179,6 +179,8 @@ class OdometryCalibration:
 
     async def _apply_result(self, result: CalibrationResult) -> None:
         """Apply calibration result to current parameters and save to firmware."""
+        if self.params is None:
+            raise RuntimeError("Calibration parameters are not loaded")
         self.params.wheels_distance = result.wheels_distance
         self.params.right_wheel_radius = result.right_wheel_radius
         self.params.left_wheel_radius = result.left_wheel_radius

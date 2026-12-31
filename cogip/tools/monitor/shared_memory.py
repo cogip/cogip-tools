@@ -115,7 +115,7 @@ class SharedMemoryManager(metaclass=Singleton):
             if self.shared_rectangle_obstacles is not None:
                 for rectangle_obstacle in self.shared_rectangle_obstacles:
                     center = rectangle_obstacle.center
-                    rect_data: dict[str, float] = {
+                    rect_data: dict[str, object] = {
                         "x": center.x,
                         "y": center.y,
                         "angle": center.angle,
@@ -130,7 +130,7 @@ class SharedMemoryManager(metaclass=Singleton):
             if self.shared_circle_obstacles is not None:
                 for circle_obstacle in self.shared_circle_obstacles:
                     center = circle_obstacle.center
-                    circle_data: dict[str, float] = {
+                    circle_data: dict[str, object] = {
                         "x": center.x,
                         "y": center.y,
                         "angle": center.angle,

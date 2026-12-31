@@ -82,7 +82,11 @@ def main_opt(
         logger.error("No root objects loaded, exiting.")
         sys.exit(-1)
 
-    root: QWindow = engine.rootObjects()[0]
+    root_object = engine.rootObjects()[0]
+    root = root_object if isinstance(root_object, QWindow) else None
+    if root is None:
+        logger.error("No QWindow root loaded, exiting.")
+        sys.exit(-1)
     scene_qml = root.findChild(QObject, "Scene")
     view3d_backend = View3DBackend(scene_qml)
     view3d_qml = scene_qml.findChild(QObject, "view")

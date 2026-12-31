@@ -23,7 +23,7 @@ class CameraServer:
     """
 
     _exiting: bool = False  # True if Uvicorn server was ask to shutdown
-    _last_frame: SharedMemory = None  # Last generated frame to stream on web server
+    _last_frame: SharedMemory | None = None  # Last generated frame to stream on web server
     _original_uvicorn_exit_handler = UvicornServer.handle_exit
 
     def __init__(self):
@@ -79,9 +79,12 @@ class CameraServer:
         Yield frames produced by [camera_handler][cogip.tools.beaconcam.camera.CameraHandler.camera_handler].
         """
         while not self._exiting:
+            last_frame = CameraServer._last_frame
+            if last_frame is None or last_frame.buf is None:
+                continue
             yield b"--frame\r\n"
             yield b"Content-Type: image/bmp\r\n\r\n"
-            yield bytes(self._last_frame.buf)
+            yield bytes(last_frame.buf)
             yield b"\r\n"
 
     def register_endpoints(self) -> None:
@@ -119,7 +122,10 @@ class CameraServer:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             basename = f"beacon-snapshot-{timestamp}-{camp.name}"
 
-            jpg_as_np = np.asarray(self._last_frame.buf, dtype=np.uint8).ravel()
+            last_frame = CameraServer._last_frame
+            if last_frame is None or last_frame.buf is None:
+                return
+            jpg_as_np = np.asarray(last_frame.buf, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=1)
             if frame is None:
                 return

@@ -85,6 +85,8 @@ class View3DBackend(QObject):
 
         ptr = image.constBits()
         arr = np.array(ptr).reshape((target_height, target_width, 4))
+        if self.shm.shared_sim_camera_data is None or self.shm.shared_sim_camera_data_lock is None:
+            return
         self.shm.shared_sim_camera_data_lock.start_writing()
         self.shm.shared_sim_camera_data[:] = arr[:]
         self.shm.shared_sim_camera_data_lock.finish_writing()
