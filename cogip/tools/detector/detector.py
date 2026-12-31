@@ -292,6 +292,8 @@ class Detector:
         Function executed in a thread loop to update and send dynamic obstacles.
         """
         # self.shared_lidar_coords_lock.wait_update()
+        if self.shared_lidar_coords is None or self.shared_lidar_coords_lock is None:
+            return
         self.shared_lidar_coords_lock.start_reading()
         lidar_coords = self.shared_lidar_coords[: np.argmax(self.shared_lidar_coords[:, 0] == -1)].copy()
         self.shared_lidar_coords_lock.finish_reading()

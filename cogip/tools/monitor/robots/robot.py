@@ -44,6 +44,8 @@ class Robot:
             self.update_pose_current_timer.start()
 
         if self.virtual_detector:
+            if self.shm.shared_lidar_data is None:
+                return
             for i in range(360):
                 self.shm.shared_lidar_data[i][0] = i
                 self.shm.shared_lidar_data[i][2] = 255
@@ -111,6 +113,8 @@ class Robot:
         if not q_object:
             return
         distance = q_object.property("distance")
+        if self.shm.shared_lidar_data is None:
+            return
         if abs(distance - self.shm.shared_lidar_data[index][1]) < 1.0:
             return
         self.lidar_distances_changed = True
@@ -122,4 +126,5 @@ class Robot:
         """
         if self.lidar_distances_changed:
             self.lidar_distances_changed = False
-            self.shm.shared_lidar_data_lock.post_update()
+            if self.shm.shared_lidar_data_lock is not None:
+                self.shm.shared_lidar_data_lock.post_update()

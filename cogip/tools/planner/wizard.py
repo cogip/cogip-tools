@@ -146,7 +146,7 @@ class GameWizard:
         await self.planner.sio_ns.emit("wizard", message)
 
     async def response_strategy(self, message: dict[str, Any]):
-        self.game_strategy = StrategyEnum[message["value"]].val
+        self.game_strategy = StrategyEnum[message["value"]].val  # ty: ignore[not-subscriptable]
         self.planner.shared_properties.strategy = StrategyEnum.TestAlignTopCorner.val
         await self.planner.soft_reset()
         await self.planner.sio_ns.emit("pami_strategy")

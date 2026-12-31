@@ -353,18 +353,6 @@
         "startColumn": 40,
         "endColumn": 83,
         "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 23,
-        "endColumn": 49,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 57,
-        "endColumn": 86,
-        "lineCount": 1
       }
     ],
     "cogip/tools/copilot/pbcom.py": [
@@ -710,30 +698,6 @@
         "rule": "missing-union-attribute",
         "startColumn": 8,
         "endColumn": 38,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 8,
-        "endColumn": 51,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 23,
-        "endColumn": 98,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 60,
-        "endColumn": 90,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 8,
-        "endColumn": 52,
         "lineCount": 1
       },
       {
@@ -1147,30 +1111,6 @@
         "lineCount": 1
       },
       {
-        "rule": "not-subscriptable",
-        "startColumn": 16,
-        "endColumn": 45,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 16,
-        "endColumn": 45,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 20,
-        "endColumn": 49,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 12,
-        "endColumn": 43,
-        "lineCount": 1
-      },
-      {
         "rule": "missing-attribute",
         "startColumn": 68,
         "endColumn": 92,
@@ -1186,24 +1126,6 @@
         "rule": "invalid-argument-type",
         "startColumn": 63,
         "endColumn": 77,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 26,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
-        "rule": "not-subscriptable",
-        "startColumn": 8,
-        "endColumn": 41,
-        "lineCount": 1
-      },
-      {
-        "rule": "missing-union-attribute",
-        "startColumn": 12,
-        "endColumn": 55,
         "lineCount": 1
       }
     ],
@@ -2623,12 +2545,6 @@
         "lineCount": 1
       },
       {
-        "rule": "not-subscriptable",
-        "startColumn": 31,
-        "endColumn": 50,
-        "lineCount": 1
-      },
-      {
         "rule": "missing-union-attribute",
         "startColumn": 19,
         "endColumn": 50,
@@ -2827,12 +2743,6 @@
         "lineCount": 1
       },
       {
-        "rule": "not-subscriptable",
-        "startColumn": 29,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-assignment",
         "startColumn": 8,
         "endColumn": 47,
@@ -2908,12 +2818,6 @@
       }
     ],
     "cogip/tools/robotcam/server.py": [
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 16,
-        "endColumn": 22,
-        "lineCount": 1
-      },
       {
         "rule": "invalid-argument-type",
         "startColumn": 16,

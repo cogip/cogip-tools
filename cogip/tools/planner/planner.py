@@ -872,7 +872,7 @@ class Planner:
                 await self.soft_reset()
                 logger.info(f"Wizard: New camp: {self.camp.color.name}")
             case "Choose Strategy":
-                new_strategy = StrategyEnum[value]
+                new_strategy = StrategyEnum[value]  # ty: ignore[not-subscriptable]
                 if self.shared_properties.strategy == new_strategy:
                     return
                 self.shared_properties.strategy = new_strategy.val

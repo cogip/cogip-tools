@@ -450,6 +450,8 @@ class Copilot:
         try:
             while True:
                 await asyncio.to_thread(self.shared_avoidance_path_lock.wait_update)
+                if self.shared_avoidance_path is None:
+                    continue
                 if len(self.shared_avoidance_path) == 0:
                     continue
                 pose_order = models.PathPose.from_shared(self.shared_avoidance_path[0])
