@@ -21,8 +21,8 @@ def main_opt(
         typer.Option(
             "-i",
             "--id",
-            min=0,
-            max=9,
+            ge=0,
+            le=9,
             help="Robot ID.",
             envvar=["ROBOT_ID"],
         ),

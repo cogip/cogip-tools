@@ -119,7 +119,7 @@ class USBCamera(Camera):
                     control: device.IntegerControl
                     logger.info(
                         f"    - {control.name} - value={control.value} - default={control.default}"
-                        f" - min={control.minimum} - max={control.maximum}"
+                        f" - ge={control.minimum} - le={control.maximum}"
                     )
                 case device.MenuControl:
                     control: device.MenuControl

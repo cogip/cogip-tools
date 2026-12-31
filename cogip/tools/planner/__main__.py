@@ -34,8 +34,8 @@ def main_opt(
         typer.Option(
             "-i",
             "--id",
-            min=1,
-            max=9,
+            ge=1,
+            le=9,
             help="Robot ID.",
             envvar=["ROBOT_ID"],
         ),
@@ -50,8 +50,8 @@ def main_opt(
     robot_width: Annotated[
         int,
         typer.Option(
-            min=properties["robot_width"]["minimum"],
-            max=properties["robot_width"]["maximum"],
+            ge=properties["robot_width"]["minimum"],
+            le=properties["robot_width"]["maximum"],
             help=properties["robot_width"]["description"],
             envvar="PLANNER_ROBOT_WIDTH",
         ),
@@ -59,8 +59,8 @@ def main_opt(
     robot_length: Annotated[
         int,
         typer.Option(
-            min=properties["robot_length"]["minimum"],
-            max=properties["robot_length"]["maximum"],
+            ge=properties["robot_length"]["minimum"],
+            le=properties["robot_length"]["maximum"],
             help=properties["robot_length"]["description"],
             envvar="PLANNER_ROBOT_LENGTH",
         ),
@@ -68,8 +68,8 @@ def main_opt(
     obstacle_radius: Annotated[
         int,
         typer.Option(
-            min=properties["obstacle_radius"]["minimum"],
-            max=properties["obstacle_radius"]["maximum"],
+            ge=properties["obstacle_radius"]["minimum"],
+            le=properties["obstacle_radius"]["maximum"],
             help=properties["obstacle_radius"]["description"],
             envvar="PLANNER_OBSTACLE_RADIUS",
         ),
@@ -77,8 +77,8 @@ def main_opt(
     obstacle_bb_margin: Annotated[
         float,
         typer.Option(
-            min=properties["obstacle_bb_margin"]["minimum"],
-            max=properties["obstacle_bb_margin"]["maximum"],
+            ge=properties["obstacle_bb_margin"]["minimum"],
+            le=properties["obstacle_bb_margin"]["maximum"],
             help=properties["obstacle_bb_margin"]["description"],
             envvar="PLANNER_OBSTACLE_BB_MARGIN",
         ),
@@ -86,8 +86,8 @@ def main_opt(
     obstacle_bb_vertices: Annotated[
         int,
         typer.Option(
-            min=properties["obstacle_bb_vertices"]["minimum"],
-            max=properties["obstacle_bb_vertices"]["maximum"],
+            ge=properties["obstacle_bb_vertices"]["minimum"],
+            le=properties["obstacle_bb_vertices"]["maximum"],
             help=properties["obstacle_bb_vertices"]["description"],
             envvar="PLANNER_OBSTACLE_BB_VERTICES",
         ),
@@ -95,8 +95,8 @@ def main_opt(
     table_margin: Annotated[
         int,
         typer.Option(
-            min=properties["table_margin"]["minimum"],
-            max=properties["table_margin"]["maximum"],
+            ge=properties["table_margin"]["minimum"],
+            le=properties["table_margin"]["maximum"],
             help=properties["table_margin"]["description"],
             envvar="PLANNER_TABLE_MARGIN",
         ),
@@ -104,8 +104,8 @@ def main_opt(
     obstacle_updater_interval: Annotated[
         float,
         typer.Option(
-            min=properties["obstacle_updater_interval"]["minimum"],
-            max=properties["obstacle_updater_interval"]["maximum"],
+            ge=properties["obstacle_updater_interval"]["minimum"],
+            le=properties["obstacle_updater_interval"]["maximum"],
             help=properties["obstacle_updater_interval"]["description"],
             envvar="PLANNER_OBSTACLE_UPDATER_INTERVAL",
         ),
@@ -113,8 +113,8 @@ def main_opt(
     path_refresh_interval: Annotated[
         float,
         typer.Option(
-            min=properties["path_refresh_interval"]["minimum"],
-            max=properties["path_refresh_interval"]["maximum"],
+            ge=properties["path_refresh_interval"]["minimum"],
+            le=properties["path_refresh_interval"]["maximum"],
             help=properties["path_refresh_interval"]["description"],
             envvar="PLANNER_PATH_REFRESH_INTERVAL",
         ),
@@ -258,8 +258,8 @@ def main_opt(
         typer.Option(
             "-gd",
             "--goap-depth",
-            min=properties["goap_depth"]["minimum"],
-            max=properties["goap_depth"]["maximum"],
+            ge=properties["goap_depth"]["minimum"],
+            le=properties["goap_depth"]["maximum"],
             help=properties["goap_depth"]["description"],
             envvar="PLANNER_GOAP_DEPTH",
         ),

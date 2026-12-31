@@ -15,4 +15,8 @@ class BeaconRouter(APIRouter):
             Homepage of the dashboard web server.
             """
             robot_id = int(os.getenv("ROBOT_ID", 0))
-            return templates.TemplateResponse("dashboard.html", {"request": request, "robot_id": robot_id})
+            return templates.TemplateResponse(
+                request=request,
+                name="dashboard.html",
+                context={"robot_id": robot_id},
+            )

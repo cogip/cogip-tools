@@ -15,8 +15,8 @@ def cmd_write(
     positions: Annotated[
         list[int] | None,
         typer.Argument(
-            min=0,
-            max=1000,
+            ge=0,
+            le=1000,
             help="Positions.",
             envvar="SCSERVO_WRITE_POSITIONS",
         ),
@@ -35,8 +35,8 @@ def cmd_write(
         typer.Option(
             "-s",
             "--speed",
-            min=0,
-            max=2400,
+            ge=0,
+            le=2400,
             help="Rotation speed.",
             envvar="SCSERVO_SPEED",
         ),

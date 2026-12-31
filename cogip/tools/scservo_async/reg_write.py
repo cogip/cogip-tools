@@ -12,8 +12,8 @@ def cmd_reg_write(
     ctx: typer.Context,
     id: Annotated[int, typer.Argument(help="ID of the servo.")],
     position: Annotated[int, typer.Argument(help="Target position.")],
-    time: Annotated[int, typer.Option("-t", "--time", min=0, max=9999, help="Time to reach position in ms.")] = 0,
-    speed: Annotated[int, typer.Option("-s", "--speed", min=0, max=1000, help="Speed to reach position.")] = 0,
+    time: Annotated[int, typer.Option("-t", "--time", ge=0, le=9999, help="Time to reach position in ms.")] = 0,
+    speed: Annotated[int, typer.Option("-s", "--speed", ge=0, le=1000, help="Speed to reach position.")] = 0,
 ):
     asyncio.run(async_reg_write(ctx, id, position, time, speed))
 

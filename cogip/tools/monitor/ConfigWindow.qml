@@ -339,7 +339,6 @@ Window {
 
     ListModel {
         id: propertiesModel
-
     }
 
     Settings {
@@ -404,7 +403,6 @@ Window {
 
                     HoverHandler {
                         id: boolTitleHover
-
                     }
                 }
 
@@ -521,7 +519,6 @@ Window {
 
                     HoverHandler {
                         id: numericTitleHover
-
                     }
                 }
 

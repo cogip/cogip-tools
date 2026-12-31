@@ -15,4 +15,8 @@ class PowerSupplyRouter(APIRouter):
             Power supply page of the dashboard web server.
             """
             robot_id = int(os.getenv("ROBOT_ID", 0))
-            return templates.TemplateResponse("power_supply.html", {"request": request, "robot_id": robot_id})
+            return templates.TemplateResponse(
+                request=request,
+                name="power_supply.html",
+                context={"robot_id": robot_id},
+            )

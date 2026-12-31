@@ -55,7 +55,7 @@ Window {
         }
         var target = obstacleWindows.obstacle;
         if (target) {
-            var currentRot = target.eulerRotation || Qt.vector3d();
+            const currentRot = target.eulerRotation || Qt.vector3d();
             target.eulerRotation = Qt.vector3d(currentRot.x, currentRot.y, value);
         }
     }

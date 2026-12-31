@@ -5,9 +5,9 @@ from typing import ClassVar as _ClassVar, Optional as _Optional
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class PB_RailMeasure(_message.Message):
-    __slots__ = ["current_ma", "voltage_mv"]
-    CURRENT_MA_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("voltage_mv", "current_ma")
     VOLTAGE_MV_FIELD_NUMBER: _ClassVar[int]
-    current_ma: int
+    CURRENT_MA_FIELD_NUMBER: _ClassVar[int]
     voltage_mv: int
+    current_ma: int
     def __init__(self, voltage_mv: _Optional[int] = ..., current_ma: _Optional[int] = ...) -> None: ...

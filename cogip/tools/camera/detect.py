@@ -112,7 +112,7 @@ def cmd_detect(
         typer.Option(
             "-i",
             "--id",
-            min=0,
+            ge=0,
             help="Robot ID.",
             envvar=["ROBOT_ID", "CAMERA_ID"],
         ),
@@ -150,8 +150,8 @@ def cmd_detect(
         typer.Option(
             help="Define the robot position",
             envvar="CAMERA_ROBOT_POSITION",
-            min=1,
-            max=6,
+            ge=1,
+            le=6,
         ),
     ] = None,
 ):

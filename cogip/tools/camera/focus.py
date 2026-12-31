@@ -15,7 +15,7 @@ def cmd_focus(
         typer.Option(
             "-i",
             "--id",
-            min=0,
+            ge=0,
             help="Robot ID.",
             envvar=["ROBOT_ID", "CAMERA_ID"],
         ),

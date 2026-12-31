@@ -2,6 +2,7 @@
 __pycache__
 py.typed
 *.pyi
+!cogip/protobuf/*.pyi
 *.egg-info
 .vscode
 !raspios/overlay-rootfs/root/.vscode

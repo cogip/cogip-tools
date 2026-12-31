@@ -15,7 +15,7 @@ def main_opt(
     max_robots: Annotated[
         int,
         typer.Option(
-            min=1,
+            ge=1,
             help="Maximum number of robots to detect (from 1 to max)",
             envvar="SERVER_BEACON_MAX_ROBOTS",
         ),

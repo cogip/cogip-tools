@@ -339,9 +339,9 @@ Dialog {
             property var groupMap: {
                 var map = {};
                 for (const entry of wizardDialog.wizardData.choices) {
-                    var value = entry[0];
-                    var group = entry[1];
-                    var label = entry[2];
+                    const value = entry[0];
+                    const group = entry[1];
+                    const label = entry[2];
                     if (!map[group]) {
                         map[group] = Array();
                     }
@@ -485,7 +485,7 @@ Dialog {
                                 if (checked) {
                                     wizardDialog.wizardData.value.push(modelData);
                                 } else {
-                                    var idx = wizardDialog.wizardData.value.indexOf(modelData);
+                                    const idx = wizardDialog.wizardData.value.indexOf(modelData);
                                     wizardDialog.wizardData.value.splice(idx, 1);
                                 }
                             }
