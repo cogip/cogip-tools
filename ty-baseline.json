@@ -2325,12 +2325,6 @@
         "lineCount": 1
       },
       {
-        "rule": "invalid-type-form",
-        "startColumn": 8,
-        "endColumn": 20,
-        "lineCount": 1
-      },
-      {
         "rule": "missing-attribute",
         "startColumn": 8,
         "endColumn": 37,
@@ -2840,12 +2834,6 @@
       }
     ],
     "cogip/tools/planner/planner.py": [
-      {
-        "rule": "invalid-type-form",
-        "startColumn": 23,
-        "endColumn": 35,
-        "lineCount": 1
-      },
       {
         "rule": "missing-attribute",
         "startColumn": 8,
@@ -3846,18 +3834,6 @@
       }
     ],
     "cogip/tools/server_beacon/robot.py": [
-      {
-        "rule": "invalid-type-form",
-        "startColumn": 30,
-        "endColumn": 50,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 30,
-        "endColumn": 57,
-        "lineCount": 1
-      },
       {
         "rule": "missing-attribute",
         "startColumn": 39,

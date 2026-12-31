@@ -268,7 +268,7 @@ def main_opt(
         ),
     ] = TableEnum.Game,
     strategy: Annotated[
-        StrategyEnum,
+        StrategyEnum,  # ty: ignore[invalid-type-form]
         typer.Option(
             "-s",
             "--strategy",

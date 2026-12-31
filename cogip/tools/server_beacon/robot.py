@@ -176,7 +176,7 @@ class Robot:
                 if robot_id == 1:
                     continue
                 if robot.sio.connected:
-                    strategy: actions.StrategyEnum | None = None
+                    strategy: actions.StrategyEnum | None = None  # ty: ignore[invalid-type-form, unsupported-operator]
                     match robot_id:
                         case 3:
                             strategy = actions.StrategyEnum.Pami3

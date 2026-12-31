@@ -76,7 +76,7 @@ class Planner:
         scservos_baud_rate: int,
         disable_fixed_obstacles: bool,
         table: TableEnum,
-        strategy_enum: StrategyEnum,
+        strategy_enum: StrategyEnum,  # ty: ignore[invalid-type-form]
         start_position: StartPositionEnum,
         avoidance_strategy: AvoidanceStrategy,
         goap_depth: int,
