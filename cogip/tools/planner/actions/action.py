@@ -82,6 +82,11 @@ class Action:
         """
         self.recycled = True
 
+    def restore(self) -> None:
+        """
+        Restore temporary shared state modified by this action.
+        """
+
     @property
     def pose_current(self) -> models.Pose:
         return self.planner.pose_current

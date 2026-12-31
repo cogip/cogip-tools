@@ -200,8 +200,7 @@ class AlignTopCornerAction(Action):
 
     async def after_action(self):
         self.logger.info(f"{self.name}: after_action")
-        self.set_avoidance(self.avoidance_backup)
-        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
+        self.restore()
         if self.reset_countdown:
             now = datetime.now(UTC)
             self.planner.countdown_start_timestamp = now
@@ -209,6 +208,10 @@ class AlignTopCornerAction(Action):
                 "start_countdown",
                 (self.planner.robot_id, self.planner.game_context.game_duration, now.isoformat(), "deepskyblue"),
             )
+
+    def restore(self) -> None:
+        self.set_avoidance(self.avoidance_backup)
+        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
 
     def weight(self) -> float:
         return self.custom_weight

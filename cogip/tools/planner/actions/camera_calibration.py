@@ -140,7 +140,7 @@ class CameraCalibrationAction(Action):
             self.camera_positions.append(pose)
 
     async def after_action(self):
-        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
+        self.restore()
 
         x = 0
         y = 0
@@ -168,6 +168,9 @@ class CameraCalibrationAction(Action):
             )
         else:
             self.logger.warning("No camera position found")
+
+    def restore(self) -> None:
+        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
 
     def weight(self) -> float:
         return 1000000.0

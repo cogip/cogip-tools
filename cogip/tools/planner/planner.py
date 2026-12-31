@@ -368,6 +368,8 @@ class Planner:
         """
         Only reset context and strategy.
         """
+        if self.action is not None:
+            self.action.restore()
         if self.final_action_task and not self.final_action_task.done():
             self.final_action_task.cancel()
             try:
