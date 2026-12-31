@@ -35,7 +35,7 @@ from cogip.models.actuators import ActuatorState
 from cogip.tools.copilot.controller import ControllerEnum
 from cogip.utils.asyncloop import AsyncLoop
 from . import actuators, cameras, logger, pose, sio_events
-from .actions import StrategyEnum, action, strategy, strategy_classes
+from .actions import StrategyEnum, action, get_strategy_class, get_strategy_name
 from .avoidance.avoidance import AvoidanceStrategy
 from .avoidance.process import avoidance_process
 from .context import GameContext
@@ -171,7 +171,7 @@ class Planner:
         self.start_positions = StartPositions(self.shared_properties)
         self.process_manager = Manager()
         self.action: action.Action | None = None
-        self.strategy = strategy_classes.get(self.shared_properties.strategy, strategy.Strategy)(self)
+        self.strategy = get_strategy_class(self.shared_properties.strategy)(self)
         self.obstacles_updater_loop = AsyncLoop(
             "Obstacles updater loop",
             obstacle_updater_interval,
@@ -387,7 +387,7 @@ class Planner:
         self.shared_memory.avoidance_has_pose_order = False
         self.shared_memory.avoidance_has_new_pose_order = False
         self.flag_motor.off()
-        self.strategy = strategy_classes.get(StrategyEnum(self.shared_properties.strategy), strategy.Strategy)(self)
+        self.strategy = get_strategy_class(self.shared_properties.strategy)(self)
         await self.set_pose_start(self.start_positions.get())
         self.pami_event.clear()
         await self.sio_ns.emit("soft_reset")
@@ -634,7 +634,7 @@ class Planner:
                 f"{'Connected' if self.sio.connected else 'Not connected': <20}"
                 f"{'▶' if self.playing else '◼'}\n"
                 f"Camp: {self.camp.color.name}\n"
-                f"Strategy: {StrategyEnum(self.shared_properties.strategy).name}\n"
+                f"Strategy: {get_strategy_name(self.shared_properties.strategy)}\n"
                 f"Pose: {pose_current.x},{pose_current.y},{pose_current.O}\n"
                 f"Countdown: {self.game_context.countdown:.2f}"
             )
@@ -793,7 +793,7 @@ class Planner:
                 "name": "Choose Strategy",
                 "type": "choice_str",
                 "choices": choices,
-                "value": StrategyEnum(self.shared_properties.strategy).name,
+                "value": get_strategy_name(self.shared_properties.strategy),
             },
         )
 

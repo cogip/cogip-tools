@@ -9,7 +9,7 @@ from cogip.tools.planner.start_positions import StartPositionEnum
 from cogip.tools.planner.table import TableEnum
 from cogip.utils.asyncloop import AsyncLoop
 from . import logger
-from .actions import StrategyEnum, strategy_classes
+from .actions import StrategyEnum, get_strategy_class, get_strategy_name
 
 if TYPE_CHECKING:
     from cogip.tools.planner.planner import Planner
@@ -141,7 +141,7 @@ class GameWizard:
             "name": "Game Wizard: Choose Strategy",
             "type": "choice_str",
             "choices": choices,
-            "value": StrategyEnum(self.planner.shared_properties.strategy).name,
+            "value": get_strategy_name(self.planner.shared_properties.strategy),
         }
         await self.planner.sio_ns.emit("wizard", message)
 
@@ -282,7 +282,7 @@ class GameWizard:
         self.planner.game_context.reset()
         self.planner.playing = False
         self.planner.shared_properties.strategy = self.game_strategy
-        self.planner.strategy = strategy_classes.get(StrategyEnum(self.game_strategy))(self.planner)
+        self.planner.strategy = get_strategy_class(self.game_strategy)(self.planner)
         await self.planner.sio_ns.emit("game_start")
         await self.planner.sio_ns.emit("pami_play", start_timestamp.isoformat())
         await self.planner.cmd_play(start_timestamp.isoformat())
