@@ -35,16 +35,26 @@ class LidarTableModel(QtCore.QAbstractTableModel):
         self.intensity_color = intensity_color
         self.nb_angles = nb_angles
 
-    def rowCount(self, parent):
+    def rowCount(
+        self,
+        parent: QtCore.QModelIndex | QtCore.QPersistentModelIndex = QtCore.QModelIndex(),
+    ) -> int:
         return self.nb_angles
 
-    def columnCount(self, parent):
+    def columnCount(
+        self,
+        parent: QtCore.QModelIndex | QtCore.QPersistentModelIndex = QtCore.QModelIndex(),
+    ) -> int:
         return 3
 
-    def data(self, index, role):
+    def data(
+        self,
+        index: QtCore.QModelIndex | QtCore.QPersistentModelIndex,
+        role: int = QtCore.Qt.ItemDataRole.DisplayRole,
+    ) -> object:
         row, column = index.row(), index.column()
 
-        if role == QtCore.Qt.BackgroundRole:
+        if role == QtCore.Qt.ItemDataRole.BackgroundRole:
             if column == 0:
                 return QtGui.QColor("lightgray")
             if column == 1:
@@ -53,10 +63,10 @@ class LidarTableModel(QtCore.QAbstractTableModel):
                 return self.intensity_color
             return None
 
-        if role == QtCore.Qt.TextAlignmentRole:
-            return QtCore.Qt.AlignRight
+        if role == QtCore.Qt.ItemDataRole.TextAlignmentRole:
+            return QtCore.Qt.AlignmentFlag.AlignRight
 
-        if role == QtCore.Qt.DisplayRole:
+        if role == QtCore.Qt.ItemDataRole.DisplayRole:
             if column == 0:
                 return self.angle_values[row]
             if column == 1:
@@ -67,15 +77,20 @@ class LidarTableModel(QtCore.QAbstractTableModel):
 
         return None
 
-    def headerData(self, section, orientation, role):
-        if role == QtCore.Qt.BackgroundRole:
+    def headerData(
+        self,
+        section: int,
+        orientation: QtCore.Qt.Orientation,
+        role: int = QtCore.Qt.ItemDataRole.DisplayRole,
+    ) -> object:
+        if role == QtCore.Qt.ItemDataRole.BackgroundRole:
             return QtGui.QColor("lightgray")
 
-        if role == QtCore.Qt.FontRole:
+        if role == QtCore.Qt.ItemDataRole.FontRole:
             font = QtWidgets.QApplication.font()
             font.setPointSize(font.pointSize() - 2)
             return font
 
-        if role != QtCore.Qt.DisplayRole or orientation != QtCore.Qt.Horizontal:
+        if role != QtCore.Qt.ItemDataRole.DisplayRole or orientation != QtCore.Qt.Orientation.Horizontal:
             return None
         return self.headers[section]

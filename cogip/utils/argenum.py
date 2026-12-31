@@ -19,10 +19,12 @@ class ArgEnum(Enum):
     def value(self):
         return self.name
 
-    def __eq__(self, other: ArgEnum | int | str) -> bool:
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, ArgEnum):
+            return super().__eq__(other)
         if isinstance(other, int | str):
             return self.val == other
-        return super().__eq__(other)
+        return False
 
     def __hash__(self) -> int:
         return hash(self.val)
