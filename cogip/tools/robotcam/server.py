@@ -215,8 +215,10 @@ class CameraServer:
             if self.last_frame is None:
                 raise HTTPException(status_code=503, detail="Camera not ready")
 
-            jpg_as_np = np.frombuffer(self.last_frame, dtype=np.uint8)
+            jpg_as_np = np.asarray(self.last_frame, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=cv2.IMREAD_UNCHANGED)
+            if frame is None:
+                return []
 
             if len(frame.shape) == 2:
                 dst = frame
@@ -244,8 +246,10 @@ class CameraServer:
             if self.last_frame is None:
                 raise HTTPException(status_code=503, detail="Camera not ready")
 
-            jpg_as_np = np.frombuffer(self.last_frame, dtype=np.uint8)
+            jpg_as_np = np.asarray(self.last_frame, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=1)
+            if frame is None:
+                raise HTTPException(status_code=503, detail="Failed to decode camera frame")
 
             record_filename = self.records_dir / f"{basename}.jpg"
             cv2.imwrite(str(record_filename), frame)
@@ -255,8 +259,10 @@ class CameraServer:
             if self.last_frame is None:
                 raise HTTPException(status_code=503, detail="Camera not ready")
 
-            jpg_as_np = np.frombuffer(self.last_frame, dtype=np.uint8)
+            jpg_as_np = np.asarray(self.last_frame, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=cv2.IMREAD_UNCHANGED)
+            if frame is None:
+                raise HTTPException(status_code=503, detail="Failed to decode camera frame")
 
             if len(frame.shape) == 2:
                 dst = frame
@@ -310,8 +316,10 @@ class CameraServer:
             if self.last_frame is None:
                 raise HTTPException(status_code=503, detail="Camera not ready")
 
-            jpg_as_np = np.frombuffer(self.last_frame, dtype=np.uint8)
+            jpg_as_np = np.asarray(self.last_frame, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=cv2.IMREAD_UNCHANGED)
+            if frame is None:
+                raise HTTPException(status_code=503, detail="Failed to decode camera frame")
 
             if len(frame.shape) == 2:
                 dst = frame
@@ -356,7 +364,9 @@ class CameraServer:
 
             # 1. Camera in Table frame (Transformation T_ct)
             # Reconstruct rotation matrix from Euler angles (applying R_flip to match convention)
-            R_ct_flipped = euler_angles_to_rotation_matrix(np.deg2rad(camera_rvec_degrees))
+            R_ct_flipped = euler_angles_to_rotation_matrix(
+                np.deg2rad(np.asarray(camera_rvec_degrees, dtype=np.float64).reshape(3))
+            )
             R_ct = R_flip @ R_ct_flipped
             M_ct = make_transform_matrix(R_ct, camera_tvec)
 

@@ -64,6 +64,7 @@ def euler_angles_to_rotation_matrix(theta: ArrayLike) -> cv2.typing.MatLike:
     Arguments:
         theta: Euler angles in radians (roll, pitch, yaw)
     """
+    theta = np.asarray(theta, dtype=np.float64).reshape(3)
     R_x = np.array(
         [
             [1, 0, 0],

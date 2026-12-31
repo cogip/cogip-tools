@@ -4,6 +4,7 @@ from typing import final
 
 import cv2
 import cv2.typing
+import numpy as np
 from linuxpy.video import device
 
 from cogip.cpp.libraries.shared_memory import LockName, SharedMemory, WritePriorityLock
@@ -259,7 +260,7 @@ class SimCamera(Camera):
     def read(self) -> tuple[cv2.typing.MatLike | None, cv2.typing.MatLike | None]:
         # Copy and convert RGBA -> BGR for OpenCV
         self.shared_sim_camera_data_lock.start_reading()
-        frame = cv2.cvtColor(self.shared_sim_camera_data, cv2.COLOR_RGBA2BGR)
+        frame = cv2.cvtColor(np.asarray(self.shared_sim_camera_data), cv2.COLOR_RGBA2BGR)
         self.shared_sim_camera_data_lock.finish_reading()
 
         if self.width != self.stream_width or self.height != self.stream_height:

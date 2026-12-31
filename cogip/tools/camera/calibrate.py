@@ -122,6 +122,9 @@ def cmd_calibrate(
 
     for im in sorted(captured_images)[0:]:
         frame = cv2.imread(str(im))
+        if frame is None:
+            logger.info(f"{im}: KO (image not readable)")
+            continue
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
         char_corners, char_ids, _, _ = board_detector.detectBoard(gray)
@@ -129,7 +132,9 @@ def cmd_calibrate(
             logger.info(f"{im}: KO")
             continue
 
-        frame_obj_points, frame_img_points = board.matchImagePoints(char_corners, char_ids)
+        frame_obj_points, frame_img_points = board.matchImagePoints(
+            char_corners, char_ids
+        )  # ty: ignore[no-matching-overload]
 
         if len(frame_obj_points) < 10:
             logger.info(f"{im}: KO (not enough points: {len(frame_obj_points)})")

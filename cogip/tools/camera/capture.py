@@ -148,9 +148,9 @@ def cmd_capture(
         i -= 1
 
         _, _, marker_corners, marker_ids = board_detector.detectBoard(frame)
-        cv2.aruco.drawDetectedMarkers(stream_frame, marker_corners, marker_ids)
+        cv2.aruco.drawDetectedMarkers(stream_frame, marker_corners, marker_ids)  # ty: ignore[no-matching-overload]
 
-        cv2.imshow(preview_window_name, stream_frame)
+        cv2.imshow(preview_window_name, stream_frame)  # ty: ignore[no-matching-overload]
 
     camera.close()
     logger.info(f"Writing captured frames in: {camera.capture_path}")

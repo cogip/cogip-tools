@@ -68,7 +68,7 @@ def main_opt(
     palette.setColor(QPalette.ColorRole.Accent, "#308cc6")
     app.setPalette(palette)
 
-    qmlRegisterType(View3DBackend, "View3DBackend", 1, 0, "View3DBackend")
+    qmlRegisterType(View3DBackend, "View3DBackend", 1, 0, "View3DBackend")  # ty: ignore[no-matching-overload]
 
     engine = QQmlApplicationEngine()
 

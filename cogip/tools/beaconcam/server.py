@@ -119,7 +119,9 @@ class CameraServer:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             basename = f"beacon-snapshot-{timestamp}-{camp.name}"
 
-            jpg_as_np = np.frombuffer(self._last_frame.buf, dtype=np.uint8)
+            jpg_as_np = np.asarray(self._last_frame.buf, dtype=np.uint8).ravel()
             frame = cv2.imdecode(jpg_as_np, flags=1)
+            if frame is None:
+                return
             record_filename_full = self.records_dir / f"{basename}_full.jpg"
             cv2.imwrite(str(record_filename_full), frame)
