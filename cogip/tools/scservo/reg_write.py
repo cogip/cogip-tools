@@ -13,7 +13,7 @@ from .common import init_servo
 def cmd_reg_write(
     ctx: typer.Context,
     id: Annotated[
-        list[int] | None,
+        list[int],
         typer.Option(
             "-i",
             "--id",

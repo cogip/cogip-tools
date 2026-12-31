@@ -155,6 +155,13 @@ class Server:
         )
 
     async def update_dashboard(self):
+        if (
+            Server._shared_pose_current_buffer is None
+            or Server._shared_circle_obstacles is None
+            or Server._shared_rectangle_obstacles is None
+        ):
+            logger.warning("Server: Shared memory buffers are not initialized")
+            return
         shared_pose_current = Server._shared_pose_current_buffer.last
         pose_current = {
             "x": shared_pose_current.x,
@@ -192,6 +199,12 @@ class Server:
         logger.info("Server: Task New Path Event Watcher Loop started")
         try:
             while True:
+                if (
+                    Server._shared_avoidance_path_lock is None
+                    or Server._shared_pose_current_buffer is None
+                    or Server._shared_avoidance_path is None
+                ):
+                    raise RuntimeError("Server shared memory buffers are not initialized")
                 updated = await asyncio.to_thread(Server._shared_avoidance_path_lock.wait_update, 1.0)
                 if not updated:
                     continue

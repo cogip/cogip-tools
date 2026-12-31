@@ -232,6 +232,11 @@ class View3DBackend(QObject):
             return
 
         obstacles = ObstacleStorage.coerce_data(obstacles)
+        if obstacles is None:
+            self.shm.shared_monitor_obstacles_lock.start_writing()
+            self.shm.shared_monitor_obstacles.clear()
+            self.shm.shared_monitor_obstacles_lock.finish_writing()
+            return
 
         self.shm.shared_monitor_obstacles_lock.start_writing()
         self.shm.shared_monitor_obstacles.clear()

@@ -134,7 +134,7 @@ class GameWizard:
 
     async def request_strategy(self):
         choices: list[tuple[str, str, str]] = []  # list of (value, category, name). Name can be used for display.
-        for strategy in StrategyEnum:
+        for strategy in StrategyEnum:  # ty: ignore[not-iterable]
             split = re.findall(r"[A-Z][a-z]*|[a-z]+|[0-9]+", strategy.name)
             choices.append((strategy.name, split[0], " ".join(split)))
         message = {

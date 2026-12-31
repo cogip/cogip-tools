@@ -102,7 +102,7 @@ class USBCamera(Camera):
 
         logger.info("  - Frame sizes:")
         frame_sizes: set[tuple[device.PixelFormat, int, int]] = set()
-        for frame_size in camera.info.frame_sizes:
+        for frame_size in camera.info.frame_sizes():
             frame_size: device.FrameType
             frame_sizes.add((frame_size.pixel_format, frame_size.width, frame_size.height))
 

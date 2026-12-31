@@ -571,6 +571,15 @@ class Planner:
             else:
                 shared_obstacles = self.shared_detector_obstacles
                 shared_lock = self.shared_detector_obstacles_lock
+            if (
+                shared_obstacles is None
+                or shared_lock is None
+                or self.shared_obstacles_lock is None
+                or self.shared_circle_obstacles is None
+                or self.shared_rectangle_obstacles is None
+            ):
+                logger.warning("Planner: Shared obstacle buffers are not initialized")
+                return
             shared_lock.start_reading()
             self.shared_obstacles_lock.start_writing()
             self.shared_circle_obstacles.clear()
@@ -775,7 +784,7 @@ class Planner:
         Send strategy wizard message.
         """
         choices: list[tuple[str, str, str]] = []  # list of (category, value, name). Name can be used for display.
-        for strategy_enum in StrategyEnum:
+        for strategy_enum in StrategyEnum:  # ty: ignore[not-iterable]
             split = re.findall(r"[A-Z][a-z]*|[a-z]+|[0-9]+", strategy_enum.name)
             choices.append((strategy_enum.name, split[0], " ".join(split)))
         await self.sio_ns.emit(
