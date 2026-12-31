@@ -3491,14 +3491,6 @@
         "lineCount": 1
       }
     ],
-    "cogip/tools/planner/start_positions.py": [
-      {
-        "rule": "invalid-implicit-return",
-        "startColumn": 70,
-        "endColumn": 81,
-        "lineCount": 1
-      }
-    ],
     "cogip/tools/planner/wizard.py": [
       {
         "rule": "missing-union-attribute",

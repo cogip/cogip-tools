@@ -62,6 +62,8 @@ class StartPositions:
                     y=pami_y,
                     O=pami_angle,
                 )
+            case _:
+                raise ValueError(f"Unsupported start position: {position}")
 
     @property
     def current_position(self) -> models.Pose:
