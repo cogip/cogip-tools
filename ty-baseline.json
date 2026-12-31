@@ -71,45 +71,9 @@
     ],
     "cogip/scservo_async_sdk/protocol.py": [
       {
-        "rule": "invalid-explicit-return",
-        "startColumn": 19,
-        "endColumn": 23,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 19,
-        "endColumn": 23,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 19,
-        "endColumn": 23,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-argument-type",
         "startColumn": 34,
         "endColumn": 45,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 23,
-        "endColumn": 27,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 23,
-        "endColumn": 27,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 23,
-        "endColumn": 27,
         "lineCount": 1
       },
       {

@@ -80,7 +80,7 @@ class PacketReader:
 
         return len(self.buffer) >= total_len
 
-    def read_packet(self) -> Packet:
+    def read_packet(self) -> Packet | None:
         idx = self.buffer.find(b"\xff\xff")
         if idx == -1:
             return None
@@ -113,7 +113,7 @@ class PacketReader:
             # Recursion or return None and let loop handle it
             return self.scan_packet()
 
-    def scan_packet(self) -> Packet:
+    def scan_packet(self) -> Packet | None:
         while True:
             idx = self.buffer.find(b"\xff\xff")
             if idx == -1:
