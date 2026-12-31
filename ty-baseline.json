@@ -1613,14 +1613,6 @@
         "lineCount": 1
       }
     ],
-    "cogip/tools/lidar_ld19/__main__.py": [
-      {
-        "rule": "too-many-positional-arguments",
-        "startColumn": 35,
-        "endColumn": 55,
-        "lineCount": 1
-      }
-    ],
     "cogip/tools/lidar_ld19/gui.py": [
       {
         "rule": "invalid-assignment",
