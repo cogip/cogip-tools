@@ -1313,30 +1313,6 @@
         "startColumn": 37,
         "endColumn": 76,
         "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 41,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 42,
-        "endColumn": 58,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 43,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 40,
-        "endColumn": 56,
-        "lineCount": 1
       }
     ],
     "cogip/tools/detector/sio_events.py": [
@@ -1610,30 +1586,6 @@
         "rule": "invalid-assignment",
         "startColumn": 15,
         "endColumn": 43,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 41,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 42,
-        "endColumn": 58,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 43,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 40,
-        "endColumn": 56,
         "lineCount": 1
       }
     ],
@@ -2735,12 +2687,6 @@
         "startColumn": 26,
         "endColumn": 62,
         "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 16,
-        "endColumn": 44,
-        "lineCount": 1
       }
     ],
     "cogip/tools/planner/actions/test_relative_pose.py": [
@@ -2794,20 +2740,6 @@
         "rule": "invalid-assignment",
         "startColumn": 25,
         "endColumn": 57,
-        "lineCount": 1
-      }
-    ],
-    "cogip/tools/planner/avoidance/process.py": [
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 29,
-        "endColumn": 58,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 33,
-        "endColumn": 70,
         "lineCount": 1
       }
     ],
@@ -3884,30 +3816,6 @@
         "rule": "invalid-assignment",
         "startColumn": 15,
         "endColumn": 43,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 41,
-        "endColumn": 57,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 42,
-        "endColumn": 58,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 43,
-        "endColumn": 59,
-        "lineCount": 1
-      },
-      {
-        "rule": "unsupported-operator",
-        "startColumn": 40,
-        "endColumn": 56,
         "lineCount": 1
       }
     ],

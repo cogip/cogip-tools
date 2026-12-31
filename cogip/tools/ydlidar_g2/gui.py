@@ -232,6 +232,8 @@ class LidarObstacleTracker:
 
         # Get mouse position in data coordinates
         x_data, y_data = event.xdata, event.ydata
+        if x_data is None or y_data is None:
+            return
 
         # Calculate zoom factor
         zoom_factor = 1.1 if event.button == "down" else 0.9  # Zoom in/out
