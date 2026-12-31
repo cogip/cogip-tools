@@ -37,7 +37,7 @@ class Detector:
     """
 
     TABLE_LIMITS_MARGIN: int = 50
-    YDLIDAR_READY_TIMEOUT_MS: int = 10000
+    LIDAR_READY_TIMEOUT_MS: int = 10000
 
     def __init__(
         self,
@@ -345,9 +345,9 @@ class Detector:
             logger.info("Lidar connected.")
 
             if self.robot_id > 1:
-                if not isinstance(self.lidar, YDLidar):
-                    raise RuntimeError("PAMI detector lidar must be YDLidar")
-                res = self.lidar.wait_lidar_comm(self.YDLIDAR_READY_TIMEOUT_MS)
+                if not isinstance(self.lidar, LDLidarDriver):
+                    raise RuntimeError("PAMI detector lidar must be LDLidarDriver")
+                res = self.lidar.wait_lidar_comm(self.LIDAR_READY_TIMEOUT_MS)
                 if not res:
                     logger.error("Error: Lidar not ready.")
                     os._exit(1)
