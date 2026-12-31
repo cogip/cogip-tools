@@ -132,9 +132,10 @@ def cmd_calibrate(
             logger.info(f"{im}: KO")
             continue
 
-        frame_obj_points, frame_img_points = board.matchImagePoints(
-            char_corners, char_ids
-        )  # ty: ignore[no-matching-overload]
+        frame_obj_points, frame_img_points = board.matchImagePoints(  # ty: ignore[no-matching-overload]
+            char_corners,
+            char_ids,
+        )
 
         if len(frame_obj_points) < 10:
             logger.info(f"{im}: KO (not enough points: {len(frame_obj_points)})")

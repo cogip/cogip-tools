@@ -192,7 +192,10 @@ class CameraHandler:
             self._stop_video_record()
             self._stop_record_requested = False
 
-        image_main, image_stream = self.camera.read()
+        camera = getattr(self, "camera", None)
+        if camera is None:
+            raise RuntimeError("Robot camera is not initialized")
+        image_main, image_stream = camera.read()
         if image_main is None:
             raise Exception("Camera handler: Cannot read frame.")
 

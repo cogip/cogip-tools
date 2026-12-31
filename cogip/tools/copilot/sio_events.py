@@ -37,7 +37,7 @@ class SioEvents(socketio.AsyncClientNamespace):
         """
         await asyncio.to_thread(
             polling2.poll,
-            lambda: self.client.connected is True,
+            lambda: getattr(self.client, "connected", False) is True,
             step=1,
             poll_forever=True,
         )

@@ -307,6 +307,8 @@ class Planner:
         """
         Get the current pose of the robot.
         """
+        if self.shared_pose_current_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
         pose = self.shared_pose_current_buffer.last
         return models.Pose(x=pose.x, y=pose.y, O=pose.angle, mirrored=True)
 
@@ -453,6 +455,8 @@ class Planner:
 
         # When the firmware receives a pose start, it does not send its updated pose current,
         # so do it here.
+        if self.shared_pose_current_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
         self.shared_pose_current_buffer.push(pose_start.x, pose_start.y, pose_start.O or 0.0)
         await self.sio_ns.emit("pose_start", pose_start.model_dump())
 
@@ -936,9 +940,13 @@ class Planner:
                     return
                 await self.soft_reset()
                 logger.info(f"Wizard: New table: {value}")
-            case game_wizard_response if game_wizard_response.startswith("Game Wizard"):
+            case game_wizard_response if isinstance(game_wizard_response, str) and game_wizard_response.startswith(
+                "Game Wizard"
+            ):
                 await self.game_wizard.response(message)
-            case wizard_test_response if wizard_test_response.startswith("Wizard Test"):
+            case wizard_test_response if isinstance(wizard_test_response, str) and wizard_test_response.startswith(
+                "Wizard Test"
+            ):
                 logger.info(f"Wizard test response: {name} = {value}")
             case _:
                 logger.warning(f"Wizard: Unknown type: {name}")

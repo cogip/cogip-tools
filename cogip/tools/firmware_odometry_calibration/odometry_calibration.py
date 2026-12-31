@@ -266,6 +266,8 @@ class OdometryCalibration:
         deltas = await self._execute_motion_sequence(self.firmware.execute_rotations, num_rotations)
         if deltas is None:
             return False
+        if self.params is None:
+            raise RuntimeError("Odometry parameters are not loaded")
 
         result_tuple = compute_wheel_distance_result(
             turns=num_rotations,
@@ -292,6 +294,8 @@ class OdometryCalibration:
         deltas = await self._execute_motion_sequence(self.firmware.execute_squares, num_squares)
         if deltas is None:
             return False
+        if self.params is None:
+            raise RuntimeError("Odometry parameters are not loaded")
 
         result_tuple = compute_right_wheel_radius_result(
             squares=num_squares,
@@ -318,6 +322,8 @@ class OdometryCalibration:
         deltas = await self._execute_motion_sequence(self.firmware.execute_straight_line, distance_mm)
         if deltas is None:
             return False
+        if self.params is None:
+            raise RuntimeError("Odometry parameters are not loaded")
 
         result_tuple = compute_left_wheel_radius_result(
             distance_mm=distance_mm,

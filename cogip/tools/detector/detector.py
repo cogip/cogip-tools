@@ -207,6 +207,8 @@ class Detector:
         Start updating obstacles list.
         """
         self.create_shared_memory()
+        if self.lidar_data_converter is None:
+            raise RuntimeError("Detector lidar data converter is not initialized")
         self.lidar_data_converter.start()
         self.start_lidar()
         self.obstacles_updater_loop.start()
@@ -217,7 +219,8 @@ class Detector:
         """
         self.obstacles_updater_loop.stop()
         self.stop_lidar()
-        self.lidar_data_converter.stop()
+        if self.lidar_data_converter is not None:
+            self.lidar_data_converter.stop()
         self.delete_shared_memory()
 
     def try_connect(self):
@@ -301,12 +304,16 @@ class Detector:
 
         self.clusters = self.cluster_obstacles(lidar_coords)
         obstacles = self.estimate_obstacle_properties(self.clusters)
-        self.shared_detector_obstacles_lock.start_writing()
-        self.shared_detector_obstacles.clear()
+        detector_obstacles = self.shared_detector_obstacles
+        obstacles_lock = self.shared_detector_obstacles_lock
+        if detector_obstacles is None or obstacles_lock is None:
+            raise RuntimeError("Detector obstacle shared memory is not initialized")
+        obstacles_lock.start_writing()
+        detector_obstacles.clear()
         for x, y, radius in obstacles:
-            self.shared_detector_obstacles.append(x=x, y=y, radius=radius)
-        self.shared_detector_obstacles_lock.finish_writing()
-        self.shared_detector_obstacles_lock.post_update()
+            detector_obstacles.append(x=x, y=y, radius=radius)
+        obstacles_lock.finish_writing()
+        obstacles_lock.post_update()
 
         logger.debug(f"Generated obstacles: {obstacles}")
 
@@ -338,6 +345,8 @@ class Detector:
             logger.info("Lidar connected.")
 
             if self.robot_id > 1:
+                if not isinstance(self.lidar, YDLidar):
+                    raise RuntimeError("PAMI detector lidar must be YDLidar")
                 res = self.lidar.wait_lidar_comm(self.YDLIDAR_READY_TIMEOUT_MS)
                 if not res:
                     logger.error("Error: Lidar not ready.")

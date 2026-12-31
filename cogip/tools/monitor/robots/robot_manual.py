@@ -13,6 +13,8 @@ class RobotManual:
             mat.setProperty("baseColor", QColor(102, 179, 255, 150))  # RGBA: light blue
 
         self.node = self.root.findChild(QObject, "Robot")
+        if self.node is None:
+            raise RuntimeError("Robot manual node is not initialized")
         self.models = [m for m in self.node.children() if m.metaObject().className() == "QQuick3DModel"]
         for model in self.models:
             model.setObjectName(f"robot_manual_{model.objectName()}")

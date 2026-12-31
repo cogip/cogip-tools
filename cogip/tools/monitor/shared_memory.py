@@ -54,6 +54,8 @@ class SharedMemoryManager(metaclass=Singleton):
         if virtual_planner or virtual_detector:
             self.shared_memory = SharedMemory(f"cogip_{self.robot_id}")
         if virtual_planner:
+            if self.shared_memory is None:
+                raise RuntimeError("Monitor shared memory is not initialized")
             self.shared_pose_current_buffer = self.shared_memory.get_pose_current_buffer()
             self.shared_circle_obstacles = self.shared_memory.get_circle_obstacles()
             self.shared_rectangle_obstacles = self.shared_memory.get_rectangle_obstacles()
@@ -77,6 +79,8 @@ class SharedMemoryManager(metaclass=Singleton):
             self.apply_obstacle_data([], [])
 
         if virtual_detector:
+            if self.shared_memory is None:
+                raise RuntimeError("Monitor shared memory is not initialized")
             self.shared_lidar_data = self.shared_memory.get_lidar_data()
             self.shared_lidar_data_lock = self.shared_memory.get_lock(LockName.LidarData)
             self.shared_monitor_obstacles = self.shared_memory.get_monitor_obstacles()

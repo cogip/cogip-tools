@@ -150,6 +150,10 @@ class PidCalibration:
 
     def _display_final_summary(self) -> None:
         """Display final comparison between initial and current gains."""
+        if self.gains is None:
+            raise RuntimeError("PID gains are not initialized")
+        if self.initial_gains is None:
+            raise RuntimeError("Initial PID gains are not initialized")
         self.console.show_comparison_table(
             [
                 ("Kp", f"{self.initial_gains.kp:.4f}", f"{self.gains.kp:.4f}"),
@@ -210,6 +214,8 @@ class PidCalibration:
     async def _ask_new_gains(self) -> PidGains:
         """Ask user for new PID gains."""
         self.console.show_rule("Enter New Gains")
+        if self.gains is None:
+            raise RuntimeError("PID gains are not initialized")
         kp = await self.console.get_float("Kp", default=self.gains.kp)
         ki = await self.console.get_float("Ki", default=self.gains.ki)
         kd = await self.console.get_float("Kd", default=self.gains.kd)

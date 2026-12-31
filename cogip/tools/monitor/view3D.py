@@ -84,6 +84,8 @@ class View3DBackend(QObject):
         if image.isNull():
             return
 
+        if self.shm.shared_sim_camera_data is None or self.shm.shared_sim_camera_data_lock is None:
+            raise RuntimeError("Simulated camera shared memory is not initialized")
         target_height, target_width = self.shm.shared_sim_camera_data.shape[:2]
         if image.width() != target_width or image.height() != target_height:
             image = image.scaled(
@@ -246,6 +248,8 @@ class View3DBackend(QObject):
             return
 
         obstacles = ObstacleStorage.coerce_data(obstacles)  # ty: ignore[invalid-argument-type]
+        if self.shm.shared_monitor_obstacles is None or self.shm.shared_monitor_obstacles_lock is None:
+            raise RuntimeError("Monitor obstacle shared memory is not initialized")
         if obstacles is None:
             self.shm.shared_monitor_obstacles_lock.start_writing()
             self.shm.shared_monitor_obstacles.clear()
@@ -262,13 +266,11 @@ class View3DBackend(QObject):
         if self.shm.shared_properties:
             is_training = self.shm.shared_properties.table == TableEnum.Training.val
 
-            training_left_border = self.view_item.findChild(QObject, "TrainingLeftBorder")
-            if training_left_border:
-                training_left_border.setProperty("visible", is_training)
+            training_left_border = self.require_qml_child("TrainingLeftBorder")
+            training_left_border.setProperty("visible", is_training)
 
-            training_top_border = self.view_item.findChild(QObject, "TrainingTopBorder")
-            if training_top_border:
-                training_top_border.setProperty("visible", is_training)
+            training_top_border = self.require_qml_child("TrainingTopBorder")
+            training_top_border.setProperty("visible", is_training)
 
 
 QmlElement(View3DBackend)

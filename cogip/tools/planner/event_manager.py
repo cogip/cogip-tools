@@ -87,6 +87,8 @@ class EventManager:
         logger.info("Planner: Task New Path Event Watcher Loop started")
         try:
             while True:
+                if self.planner.shared_avoidance_path_lock is None:
+                    raise RuntimeError("Planner avoidance path lock is not initialized")
                 updated = await asyncio.to_thread(self.planner.shared_avoidance_path_lock.wait_update, 1.0)
                 if not updated:
                     continue

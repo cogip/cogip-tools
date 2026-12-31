@@ -75,6 +75,11 @@ class Copilot:
 
     loop: asyncio.AbstractEventLoop | None = None  # Event loop to use for all coroutines
 
+    def require_loop(self) -> asyncio.AbstractEventLoop:
+        if self.loop is None:
+            raise RuntimeError("Copilot event loop is not initialized")
+        return self.loop
+
     def __init__(self, server_url: str, id: int, can_channel: str, can_bitrate: int, canfd_data_bitrate: int):
         """
         Class constructor.
@@ -193,6 +198,8 @@ class Copilot:
         """
         pb_pose = PB_Pose()
 
+        if self.loop is None:
+            raise RuntimeError("Copilot event loop is not initialized")
         if message:
             await self.loop.run_in_executor(None, pb_pose.ParseFromString, message)
 
@@ -203,9 +210,13 @@ class Copilot:
             use_integers_for_enums=True,
         )
         if self.sio_events.connected:
-            self.shared_pose_current_lock.start_writing()
-            self.shared_pose_current_buffer.push(pose["x"], pose["y"], pose["O"])
-            self.shared_pose_current_lock.finish_writing()
+            pose_lock = self.shared_pose_current_lock
+            pose_buffer = self.shared_pose_current_buffer
+            if pose_lock is None or pose_buffer is None:
+                raise RuntimeError("Copilot pose shared memory is not initialized")
+            pose_lock.start_writing()
+            pose_buffer.push(pose["x"], pose["y"], pose["O"])
+            pose_lock.finish_writing()
 
     @pb_exception_handler
     async def handle_message_state(self, message: bytes | None = None) -> None:
@@ -214,6 +225,8 @@ class Copilot:
         """
         pb_state = PB_State()
 
+        if self.loop is None:
+            raise RuntimeError("Copilot event loop is not initialized")
         if message:
             await self.loop.run_in_executor(None, pb_state.ParseFromString, message)
 
@@ -234,7 +247,7 @@ class Copilot:
         pb_actuator_state = PB_ActuatorState()
 
         if message:
-            await self.loop.run_in_executor(None, pb_actuator_state.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_actuator_state.ParseFromString, message)
 
         kind = pb_actuator_state.WhichOneof("type")
         actuator_state = MessageToDict(
@@ -290,7 +303,7 @@ class Copilot:
         pb_response = PB_ParameterGetResponse()
 
         if message:
-            await self.loop.run_in_executor(None, pb_response.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_response.ParseFromString, message)
 
         response = MessageToDict(
             pb_response,
@@ -313,7 +326,7 @@ class Copilot:
         pb_response = PB_ParameterSetResponse()
 
         if message:
-            await self.loop.run_in_executor(None, pb_response.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_response.ParseFromString, message)
 
         response = MessageToDict(
             pb_response,
@@ -336,7 +349,7 @@ class Copilot:
         pb_telemetry = PB_TelemetryData()
 
         if message:
-            await self.loop.run_in_executor(None, pb_telemetry.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_telemetry.ParseFromString, message)
 
         telemetry = MessageToDict(
             pb_telemetry,
@@ -359,7 +372,7 @@ class Copilot:
         pb_status = PB_EmergencyStopStatus()
 
         if message:
-            await self.loop.run_in_executor(None, pb_status.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_status.ParseFromString, message)
 
         status = MessageToDict(
             pb_status,
@@ -382,7 +395,7 @@ class Copilot:
         pb_status = PB_PowerSourceStatus()
 
         if message:
-            await self.loop.run_in_executor(None, pb_status.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_status.ParseFromString, message)
 
         status = MessageToDict(
             pb_status,
@@ -405,7 +418,7 @@ class Copilot:
         pb_status = PB_PowerRailsStatus()
 
         if message:
-            await self.loop.run_in_executor(None, pb_status.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_status.ParseFromString, message)
 
         status = MessageToDict(
             pb_status,
@@ -428,7 +441,7 @@ class Copilot:
         pb_measures = PB_PowerRailsMeasures()
 
         if message:
-            await self.loop.run_in_executor(None, pb_measures.ParseFromString, message)
+            await self.require_loop().run_in_executor(None, pb_measures.ParseFromString, message)
 
         measures = MessageToDict(
             pb_measures,
@@ -449,6 +462,8 @@ class Copilot:
         logger.info("Copilot: Task New Path Event Watcher Loop started")
         try:
             while True:
+                if self.shared_avoidance_path_lock is None:
+                    raise RuntimeError("Copilot avoidance path lock is not initialized")
                 await asyncio.to_thread(self.shared_avoidance_path_lock.wait_update)
                 if self.shared_avoidance_path is None:
                     continue

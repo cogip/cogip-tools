@@ -51,6 +51,8 @@ class SCServoDriver:
             self.serial = None
 
     def _data_received(self):
+        if self.serial is None:
+            return
         try:
             data = self.serial.read(self.serial.in_waiting)
         except Exception as e:
