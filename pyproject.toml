@@ -17,7 +17,7 @@ dependencies = [
     "fastapi==0.170.8",
     "getch~=1.0",
     "gpiozero==2.0.1",
-    "httpx==0.29.0",
+    "httpx2==2.18.4",
     "Jinja2==3.1.6",
     "lgpio~=0.2.2.0",
     "linuxpy~=0.25.0",
