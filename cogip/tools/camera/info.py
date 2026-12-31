@@ -37,7 +37,7 @@ def cmd_info(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(

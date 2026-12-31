@@ -48,7 +48,7 @@ def main_opt(
             "--port",
             help="Serial port.",
         ),
-    ] = "/dev/ttyUSB0",
+    ] = Path("/dev/ttyUSB0"),
     gui: Annotated[
         bool,
         typer.Option(

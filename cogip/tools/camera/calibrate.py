@@ -29,14 +29,14 @@ def cmd_calibrate(
             help="Name of the camera",
             envvar="CAMERA_NAME",
         ),
-    ] = CameraName.hbv.name,
+    ] = CameraName.hbv,
     camera_codec: Annotated[
         VideoCodec,
         typer.Option(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(

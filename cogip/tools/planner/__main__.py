@@ -2,7 +2,7 @@
 import asyncio
 import logging
 from pathlib import Path
-from typing import Annotated, Optional
+from typing import Annotated, Optional, cast
 
 import typer
 from watchfiles import PythonFilter, run_process
@@ -27,6 +27,47 @@ def run(*args, **kwargs) -> None:
 
 properties = properties_schema["properties"]
 
+robot_width_minimum = cast(int, properties["robot_width"]["minimum"])
+robot_width_maximum = cast(int, properties["robot_width"]["maximum"])
+robot_width_default = cast(int, properties["robot_width"]["default"])
+robot_width_description = cast(str, properties["robot_width"]["description"])
+robot_length_minimum = cast(int, properties["robot_length"]["minimum"])
+robot_length_maximum = cast(int, properties["robot_length"]["maximum"])
+robot_length_default = cast(int, properties["robot_length"]["default"])
+robot_length_description = cast(str, properties["robot_length"]["description"])
+obstacle_radius_minimum = cast(int, properties["obstacle_radius"]["minimum"])
+obstacle_radius_maximum = cast(int, properties["obstacle_radius"]["maximum"])
+obstacle_radius_default = cast(int, properties["obstacle_radius"]["default"])
+obstacle_radius_description = cast(str, properties["obstacle_radius"]["description"])
+obstacle_bb_margin_minimum = cast(float, properties["obstacle_bb_margin"]["minimum"])
+obstacle_bb_margin_maximum = cast(float, properties["obstacle_bb_margin"]["maximum"])
+obstacle_bb_margin_default = cast(float, properties["obstacle_bb_margin"]["default"])
+obstacle_bb_margin_description = cast(str, properties["obstacle_bb_margin"]["description"])
+obstacle_bb_vertices_minimum = cast(int, properties["obstacle_bb_vertices"]["minimum"])
+obstacle_bb_vertices_maximum = cast(int, properties["obstacle_bb_vertices"]["maximum"])
+obstacle_bb_vertices_default = cast(int, properties["obstacle_bb_vertices"]["default"])
+obstacle_bb_vertices_description = cast(str, properties["obstacle_bb_vertices"]["description"])
+table_margin_minimum = cast(int, properties["table_margin"]["minimum"])
+table_margin_maximum = cast(int, properties["table_margin"]["maximum"])
+table_margin_default = cast(int, properties["table_margin"]["default"])
+table_margin_description = cast(str, properties["table_margin"]["description"])
+obstacle_updater_interval_minimum = cast(float, properties["obstacle_updater_interval"]["minimum"])
+obstacle_updater_interval_maximum = cast(float, properties["obstacle_updater_interval"]["maximum"])
+obstacle_updater_interval_default = cast(float, properties["obstacle_updater_interval"]["default"])
+obstacle_updater_interval_description = cast(str, properties["obstacle_updater_interval"]["description"])
+path_refresh_interval_minimum = cast(float, properties["path_refresh_interval"]["minimum"])
+path_refresh_interval_maximum = cast(float, properties["path_refresh_interval"]["maximum"])
+path_refresh_interval_default = cast(float, properties["path_refresh_interval"]["default"])
+path_refresh_interval_description = cast(str, properties["path_refresh_interval"]["description"])
+bypass_detector_default = cast(bool, properties["bypass_detector"]["default"])
+bypass_detector_description = cast(str, properties["bypass_detector"]["description"])
+disable_fixed_obstacles_default = cast(bool, properties["disable_fixed_obstacles"]["default"])
+disable_fixed_obstacles_description = cast(str, properties["disable_fixed_obstacles"]["description"])
+goap_depth_minimum = cast(int, properties["goap_depth"]["minimum"])
+goap_depth_maximum = cast(int, properties["goap_depth"]["maximum"])
+goap_depth_default = cast(int, properties["goap_depth"]["default"])
+goap_depth_description = cast(str, properties["goap_depth"]["description"])
+
 
 def main_opt(
     id: Annotated[
@@ -50,75 +91,75 @@ def main_opt(
     robot_width: Annotated[
         int,
         typer.Option(
-            ge=properties["robot_width"]["minimum"],
-            le=properties["robot_width"]["maximum"],
-            help=properties["robot_width"]["description"],
+            ge=robot_width_minimum,
+            le=robot_width_maximum,
+            help=robot_width_description,
             envvar="PLANNER_ROBOT_WIDTH",
         ),
-    ] = properties["robot_width"]["default"],
+    ] = robot_width_default,
     robot_length: Annotated[
         int,
         typer.Option(
-            ge=properties["robot_length"]["minimum"],
-            le=properties["robot_length"]["maximum"],
-            help=properties["robot_length"]["description"],
+            ge=robot_length_minimum,
+            le=robot_length_maximum,
+            help=robot_length_description,
             envvar="PLANNER_ROBOT_LENGTH",
         ),
-    ] = properties["robot_length"]["default"],
+    ] = robot_length_default,
     obstacle_radius: Annotated[
         int,
         typer.Option(
-            ge=properties["obstacle_radius"]["minimum"],
-            le=properties["obstacle_radius"]["maximum"],
-            help=properties["obstacle_radius"]["description"],
+            ge=obstacle_radius_minimum,
+            le=obstacle_radius_maximum,
+            help=obstacle_radius_description,
             envvar="PLANNER_OBSTACLE_RADIUS",
         ),
-    ] = properties["obstacle_radius"]["default"],
+    ] = obstacle_radius_default,
     obstacle_bb_margin: Annotated[
         float,
         typer.Option(
-            ge=properties["obstacle_bb_margin"]["minimum"],
-            le=properties["obstacle_bb_margin"]["maximum"],
-            help=properties["obstacle_bb_margin"]["description"],
+            ge=obstacle_bb_margin_minimum,
+            le=obstacle_bb_margin_maximum,
+            help=obstacle_bb_margin_description,
             envvar="PLANNER_OBSTACLE_BB_MARGIN",
         ),
-    ] = properties["obstacle_bb_margin"]["default"],
+    ] = obstacle_bb_margin_default,
     obstacle_bb_vertices: Annotated[
         int,
         typer.Option(
-            ge=properties["obstacle_bb_vertices"]["minimum"],
-            le=properties["obstacle_bb_vertices"]["maximum"],
-            help=properties["obstacle_bb_vertices"]["description"],
+            ge=obstacle_bb_vertices_minimum,
+            le=obstacle_bb_vertices_maximum,
+            help=obstacle_bb_vertices_description,
             envvar="PLANNER_OBSTACLE_BB_VERTICES",
         ),
-    ] = properties["obstacle_bb_vertices"]["default"],
+    ] = obstacle_bb_vertices_default,
     table_margin: Annotated[
         int,
         typer.Option(
-            ge=properties["table_margin"]["minimum"],
-            le=properties["table_margin"]["maximum"],
-            help=properties["table_margin"]["description"],
+            ge=table_margin_minimum,
+            le=table_margin_maximum,
+            help=table_margin_description,
             envvar="PLANNER_TABLE_MARGIN",
         ),
-    ] = properties["table_margin"]["default"],
+    ] = table_margin_default,
     obstacle_updater_interval: Annotated[
         float,
         typer.Option(
-            ge=properties["obstacle_updater_interval"]["minimum"],
-            le=properties["obstacle_updater_interval"]["maximum"],
-            help=properties["obstacle_updater_interval"]["description"],
+            ge=obstacle_updater_interval_minimum,
+            le=obstacle_updater_interval_maximum,
+            help=obstacle_updater_interval_description,
             envvar="PLANNER_OBSTACLE_UPDATER_INTERVAL",
         ),
-    ] = properties["obstacle_updater_interval"]["default"],
+    ] = obstacle_updater_interval_default,
     path_refresh_interval: Annotated[
         float,
         typer.Option(
-            ge=properties["path_refresh_interval"]["minimum"],
-            le=properties["path_refresh_interval"]["maximum"],
-            help=properties["path_refresh_interval"]["description"],
+            ge=path_refresh_interval_minimum,
+            le=path_refresh_interval_maximum,
+            help=path_refresh_interval_description,
             envvar="PLANNER_PATH_REFRESH_INTERVAL",
         ),
-    ] = properties["path_refresh_interval"]["default"],
+    ] = path_refresh_interval_default,
     starter_pin: Annotated[
         Optional[int],  # noqa
         typer.Option(
@@ -186,10 +227,10 @@ def main_opt(
         typer.Option(
             "-bd",
             "--bypass-detector",
-            help=properties["bypass_detector"]["description"],
+            help=bypass_detector_description,
             envvar=["PLANNER_BYPASS_DETECTOR"],
         ),
-    ] = properties["bypass_detector"]["default"],
+    ] = bypass_detector_default,
     scservos_port: Annotated[
         Path | None,
         typer.Option(
@@ -213,10 +254,10 @@ def main_opt(
         typer.Option(
             "-df",
             "--disable-fixed-obstacles",
-            help=properties["disable_fixed_obstacles"]["description"],
+            help=disable_fixed_obstacles_description,
             envvar=["PLANNER_DISABLE_FIXED_OBSTACLES"],
         ),
-    ] = properties["disable_fixed_obstacles"]["default"],
+    ] = disable_fixed_obstacles_default,
     table: Annotated[
         TableEnum,
         typer.Option(
@@ -225,7 +266,7 @@ def main_opt(
             help="Default table on startup",
             envvar="PLANNER_TABLE",
         ),
-    ] = TableEnum.Game.name,
+    ] = TableEnum.Game,
     strategy: Annotated[
         StrategyEnum,
         typer.Option(
@@ -234,7 +275,7 @@ def main_opt(
             help="Default strategy on startup",
             envvar="PLANNER_STRATEGY",
         ),
-    ] = StrategyEnum.TestBackAndForth.name,
+    ] = StrategyEnum.TestBackAndForth,
     start_position: Annotated[
         StartPositionEnum,
         typer.Option(
@@ -243,7 +284,7 @@ def main_opt(
             help="Default start position on startup",
             envvar="PLANNER_START_POSITION",
         ),
-    ] = StartPositionEnum.Top.name,
+    ] = StartPositionEnum.Top,
     avoidance_strategy: Annotated[
         AvoidanceStrategy,
         typer.Option(
@@ -252,18 +293,18 @@ def main_opt(
             help="Default avoidance strategy on startup",
             envvar="PLANNER_AVOIDANCE_STRATEGY",
         ),
-    ] = AvoidanceStrategy.AvoidanceCpp.name,
+    ] = AvoidanceStrategy.AvoidanceCpp,
     goap_depth: Annotated[
         int,
         typer.Option(
             "-gd",
             "--goap-depth",
-            ge=properties["goap_depth"]["minimum"],
-            le=properties["goap_depth"]["maximum"],
-            help=properties["goap_depth"]["description"],
+            ge=goap_depth_minimum,
+            le=goap_depth_maximum,
+            help=goap_depth_description,
             envvar="PLANNER_GOAP_DEPTH",
         ),
-    ] = properties["goap_depth"]["default"],
+    ] = goap_depth_default,
     reload: Annotated[
         bool,
         typer.Option(

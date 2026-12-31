@@ -26,14 +26,14 @@ def cmd_focus(
             help="Name of the camera",
             envvar="CAMERA_NAME",
         ),
-    ] = CameraName.rpicam.name,
+    ] = CameraName.rpicam,
     camera_codec: Annotated[
         VideoCodec,
         typer.Option(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(
