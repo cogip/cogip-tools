@@ -294,6 +294,8 @@ class CameraServer:
 
             if len(table_markers) == 0:
                 raise HTTPException(status_code=404, detail="No table marker found")
+            if self.camera_matrix is None or self.dist_coefs is None:
+                raise HTTPException(status_code=503, detail="Camera intrinsic parameters not loaded")
 
             # Compute camera position on table
             table_camera_tvec, table_camera_rvec_degrees = get_camera_position_on_table(
@@ -371,6 +373,8 @@ class CameraServer:
             M_ct = make_transform_matrix(R_ct, camera_tvec)
 
             # 2. Camera in Robot frame (Transformation T_cr)
+            if self.extrinsic_params is None:
+                raise HTTPException(status_code=503, detail="Camera extrinsic parameters not loaded")
             M_cr = extrinsic_params_to_matrix(self.extrinsic_params)
 
             # 3. Robot in Table frame (Transformation T_rt)

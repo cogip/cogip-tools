@@ -315,6 +315,8 @@ class Detector:
         Start the Lidar.
         """
         if self.lidar_port:
+            if self.shared_lidar_data is None or self.shared_lidar_data_lock is None:
+                raise RuntimeError("Detector shared lidar memory is not initialized")
             if self.robot_id == 1:
                 self.lidar = YDLidar(self.shared_lidar_data)
                 self.lidar.set_scan_frequency(10)

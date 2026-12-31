@@ -148,6 +148,8 @@ class Server:
         exit_entry = models.MenuEntry(cmd="exit", desc="Exit Menu")
         menu.entries.append(exit_entry)
         self.context.tool_menus[ns_name] = menu
+        if self.context.current_tool_menu is None:
+            return
         await self.sio.emit(
             "tool_menu",
             self.context.tool_menus[self.context.current_tool_menu].model_dump(),

@@ -24,6 +24,9 @@ for path in Path(__file__).parent.glob("*.py"):
 
     try:
         spec = importlib.util.spec_from_file_location(module_name, module_path)
+        if spec is None or spec.loader is None:
+            logger.error(f"Cannot load planner action module: {module_path}")
+            sys.exit(1)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     except ImportError:
@@ -44,7 +47,8 @@ strategies_map = {strip_action_name(strategy.__name__): i + 1 for i, strategy in
 StrategyEnum = ArgEnum("StrategyEnum", strategies_map)
 
 strategy_classes: dict[ArgEnum, type[Strategy]] = {
-    strategy: strategies_class for strategy, strategies_class in zip(StrategyEnum, sorted_strategies)
+    strategy: strategies_class
+    for strategy, strategies_class in zip(list(StrategyEnum), sorted_strategies)  # ty: ignore[invalid-argument-type]
 }
 
 

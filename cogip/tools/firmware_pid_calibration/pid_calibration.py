@@ -326,6 +326,8 @@ class PidCalibration:
             await self.firmware.set_start_position(0, 0, 0)
 
             self.console.show_rule(f"Iteration {iteration}")
+            if self.gains is None:
+                raise RuntimeError("PID gains are not initialized")
             self._display_gains(self.gains, "Current Gains")
 
             new_gains = await self._ask_new_gains()

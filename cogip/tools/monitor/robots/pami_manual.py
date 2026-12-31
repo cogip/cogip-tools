@@ -31,7 +31,9 @@ class PamiManualWindowSettings(QObject):
     def _get_int(self, key: str) -> int:
         value = self.settings.value(f"{self.prefix}Window/{key}", -1)
         try:
-            return int(value)
+            if isinstance(value, str | bytes | bytearray | int | float):
+                return int(value)
+            return -1
         except (TypeError, ValueError):
             return -1
 

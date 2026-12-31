@@ -7,7 +7,7 @@ from getch import getch
 
 from cogip.scservo_sdk import COMM_SUCCESS
 from . import logger
-from .common import init_servo
+from .common import get_servo_context, init_servo
 
 
 def cmd_reg_write(
@@ -59,9 +59,7 @@ def cmd_reg_write(
         ),
     ] = None,
 ):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
     if positions is None:
         positions = [100, 200, 300]  # Default positions if no arguments are passed
 

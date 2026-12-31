@@ -6,7 +6,7 @@ from getch import getch
 
 from cogip.scservo_sdk import COMM_SUCCESS
 from . import logger
-from .common import init_servo
+from .common import get_servo_context, init_servo
 
 
 def cmd_wheel(
@@ -21,9 +21,7 @@ def cmd_wheel(
         ),
     ] = 1,
 ):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
     speeds = [500, 0, -500, 0]
     port_handler, packet_handler = init_servo(port, baud_rate)
 

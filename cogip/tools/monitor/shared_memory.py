@@ -107,8 +107,8 @@ class SharedMemoryManager(metaclass=Singleton):
         if self.shared_obstacles_lock is None:
             return
 
-        rectangles: list[dict[str, float]] = []
-        circles: list[dict[str, float]] = []
+        rectangles: list[dict[str, object]] = []
+        circles: list[dict[str, object]] = []
 
         self.shared_obstacles_lock.start_reading()
         try:

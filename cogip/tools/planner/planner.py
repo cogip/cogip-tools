@@ -453,7 +453,7 @@ class Planner:
 
         # When the firmware receives a pose start, it does not send its updated pose current,
         # so do it here.
-        self.shared_pose_current_buffer.push(pose_start.x, pose_start.y, pose_start.O)
+        self.shared_pose_current_buffer.push(pose_start.x, pose_start.y, pose_start.O or 0.0)
         await self.sio_ns.emit("pose_start", pose_start.model_dump())
 
     @property
@@ -589,7 +589,7 @@ class Planner:
             # Add dynamic obstacles
             for detector_obstacle in shared_obstacles:
                 detector_vertex = models.Vertex(x=detector_obstacle.x, y=detector_obstacle.y)
-                if not table.contains(detector_vertex, margin):
+                if not table.contains(detector_vertex, int(margin)):
                     continue
                 if self.robot_id == 1:
                     radius = self.shared_properties.obstacle_radius
@@ -611,7 +611,7 @@ class Planner:
                 for fixed_obstacle in self.game_context.fixed_obstacles.values():
                     if not fixed_obstacle.enabled:
                         continue
-                    if not table.contains(fixed_obstacle, margin):
+                    if not table.contains(fixed_obstacle, int(margin)):
                         continue
                     self.shared_rectangle_obstacles.append(
                         x=fixed_obstacle.x,

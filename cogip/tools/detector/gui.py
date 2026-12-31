@@ -154,7 +154,10 @@ class DetectorGUI:
             )
             self.cluster_scatters.append(scatter)
 
-        for i, obstacle in enumerate(self.detector.shared_detector_obstacles):
+        shared_obstacles = self.detector.shared_detector_obstacles
+        if shared_obstacles is None:
+            return
+        for i, obstacle in enumerate(shared_obstacles):
             center_x = obstacle.x
             center_y = obstacle.y
             radius = obstacle.radius

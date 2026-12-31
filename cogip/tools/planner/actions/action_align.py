@@ -92,7 +92,7 @@ class AlignTopCornerAction(Action):
         )
         if self.planner.shared_properties.table == TableEnum.Training:
             new_pose_current.x -= 1000
-        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O)
+        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", new_pose_current.pose.model_dump())
         await asyncio.sleep(0.5)
 
@@ -145,7 +145,7 @@ class AlignTopCornerAction(Action):
             y=-1500 + self.border_offset,
             O=90,
         )
-        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O)
+        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", new_pose_current.model_dump())
         await asyncio.sleep(0.5)
 
@@ -241,7 +241,7 @@ class AlignTopCornerCameraAction(AlignTopCornerAction):
             init_pose.x -= 1000
 
         self.logger.info(f"{self.name}: Emitting initial pose for camera detection: {init_pose}")
-        self.planner.shared_pose_current_buffer.push(init_pose.x, init_pose.y, init_pose.O)
+        self.planner.shared_pose_current_buffer.push(init_pose.x, init_pose.y, init_pose.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", init_pose.model_dump())
         await asyncio.sleep(0.5)
 
@@ -257,6 +257,6 @@ class AlignTopCornerCameraAction(AlignTopCornerAction):
             )
             if self.planner.shared_properties.table == TableEnum.Training:
                 current_pose.x -= 1000
-        self.planner.shared_pose_current_buffer.push(current_pose.x, current_pose.y, current_pose.O)
+        self.planner.shared_pose_current_buffer.push(current_pose.x, current_pose.y, current_pose.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", current_pose.model_dump())
         await asyncio.sleep(0.5)

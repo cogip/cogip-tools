@@ -5,7 +5,7 @@ import typer
 
 from cogip.scservo_async_sdk import SCServo, ServoError
 from . import logger
-from .common import get_driver
+from .common import get_driver, get_servo_context
 
 
 def cmd_read(
@@ -16,9 +16,7 @@ def cmd_read(
 
 
 async def async_read(ctx: typer.Context, id: int):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
 
     driver = await get_driver(port, baud_rate)
     try:

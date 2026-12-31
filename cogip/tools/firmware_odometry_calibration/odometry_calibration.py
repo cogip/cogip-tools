@@ -240,6 +240,8 @@ class OdometryCalibration:
             return False
 
         result, new_state = result_tuple
+        if self.params is None:
+            raise RuntimeError("Odometry parameters are not loaded")
         self._display_result(result, self.params)
 
         accepted = await self.console.confirm("Accept this result?")

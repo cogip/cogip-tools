@@ -134,7 +134,7 @@ class SocketioClient(QtCore.QObject):
             is_integer: Whether the value should be converted to an integer
                 (integers and floats are sent as floats from QML)
         """
-        value = int(value) if is_integer else value
+        value = int(value) if is_integer and isinstance(value, str | bytes | bytearray | int | float) else value
         payload = {
             "namespace": namespace,
             "sio_event": sio_event or "config_updated",
@@ -230,7 +230,7 @@ class SocketioClient(QtCore.QObject):
             self.signal_del_robot.emit(robot_id)
 
         @self.sio.on("pose_current", namespace="/dashboard")
-        def on_pose_current(robot_id: int, data: list[dict[str, float]]) -> None:
+        def on_pose_current(robot_id: int, data: dict[str, float]) -> None:
             """
             Callback on pose current message.
             """

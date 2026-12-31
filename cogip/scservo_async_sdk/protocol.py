@@ -19,7 +19,7 @@ class Packet:
         return bytes(data)
 
     @staticmethod
-    def parse(data: bytes) -> tuple["Packet", int]:
+    def parse(data: bytes | bytearray) -> tuple["Packet", int]:
         """
         Parses a packet from bytes.
         Returns (Packet, consumed_bytes) if successful, or raises ValueError.

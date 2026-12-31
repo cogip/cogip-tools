@@ -21,7 +21,8 @@ class DashboardNamespace(socketio.AsyncNamespace):
 
     async def on_connected(self, sid):
         logger.info("Dashboard connected.")
-        await self.emit("tool_menu", self.context.tool_menus[self.context.current_tool_menu].model_dump(), to=sid)
+        if self.context.current_tool_menu is not None:
+            await self.emit("tool_menu", self.context.tool_menus[self.context.current_tool_menu].model_dump(), to=sid)
 
         if self.context.shell_menu:
             await self.emit("shell_menu", (self.context.robot_id, self.context.shell_menu.model_dump()), to=sid)
@@ -41,6 +42,8 @@ class DashboardNamespace(socketio.AsyncNamespace):
         """
         # Find entry in current menu
         entry = None
+        if self.context.current_tool_menu is None:
+            return
         for entry in self.context.tool_menus[self.context.current_tool_menu].entries:
             if entry.cmd == cmd:
                 break

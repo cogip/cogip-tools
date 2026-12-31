@@ -27,6 +27,14 @@ class View3DBackend(QObject):
     sim_camera_update_interval_ms = 50  # 20 FPS
     robotIdChanged = QtSignal()
 
+    def require_qml_child(self, name: str) -> QObject:
+        if self.view_item is None:
+            raise RuntimeError("QML view object is not initialized")
+        child = self.view_item.findChild(QObject, name)
+        if child is None:
+            raise RuntimeError(f"Required QML child is not initialized: {name}")
+        return child
+
     def __init__(self, root: QObject):
         super().__init__()
         self._robot_id: int | None = None
@@ -35,16 +43,18 @@ class View3DBackend(QObject):
         self.virtual_detector: bool | None = None
         self.view_item = self.root.findChild(QObject, "view") if self.root else None
         self.pip_view = self.root.findChild(QObject, "pipView") if self.root else None
+        if self.view_item is None:
+            raise RuntimeError("QML view object is not initialized")
         self.sim_camera_timer = QTimer()
         self.sim_camera_timer.setInterval(self.sim_camera_update_interval_ms)
         self.sim_camera_timer.timeout.connect(self.update_sim_camera)
         self.shm = SharedMemoryManager()
         self.shm.set_scene(self.root, self.view_item)
-        self.robot_manual = RobotManual(self.view_item.findChild(QObject, "robotManual"))
-        self.pami_manual = PamiManual(self.view_item.findChild(QObject, "pamiManual"))
-        self.pami2_manual = PamiManual(self.view_item.findChild(QObject, "pami2Manual"))
-        self.pami3_manual = PamiManual(self.view_item.findChild(QObject, "pami3Manual"))
-        self.pami4_manual = PamiManual(self.view_item.findChild(QObject, "pami4Manual"))
+        self.robot_manual = RobotManual(self.require_qml_child("robotManual"))
+        self.pami_manual = PamiManual(self.require_qml_child("pamiManual"))
+        self.pami2_manual = PamiManual(self.require_qml_child("pami2Manual"))
+        self.pami3_manual = PamiManual(self.require_qml_child("pami3Manual"))
+        self.pami4_manual = PamiManual(self.require_qml_child("pami4Manual"))
         self.obstacle_window_settings = ObstacleWindowSettings()
         self.view_item.setProperty("obstacleSettings", self.obstacle_window_settings)
         self.live_robot: Robot | None = None
@@ -207,6 +217,8 @@ class View3DBackend(QObject):
         if self.live_robot and self.live_robot.root is node:
             return
 
+        if self.virtual_planner is None or self.virtual_detector is None:
+            raise RuntimeError("View3D virtual mode is not initialized")
         self.live_robot = Robot(node, self.view_item, self._robot_id, self.virtual_planner, self.virtual_detector)
         logger.info("Live robot instance initialized")
 
@@ -233,7 +245,7 @@ class View3DBackend(QObject):
         if not self.virtual_detector:
             return
 
-        obstacles = ObstacleStorage.coerce_data(obstacles)
+        obstacles = ObstacleStorage.coerce_data(obstacles)  # ty: ignore[invalid-argument-type]
         if obstacles is None:
             self.shm.shared_monitor_obstacles_lock.start_writing()
             self.shm.shared_monitor_obstacles.clear()

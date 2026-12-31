@@ -26,4 +26,4 @@ class RobotOrder:
         """
         self.root.setProperty("x", order.x)
         self.root.setProperty("y", order.y)
-        self.root.setProperty("eulerRotation", QVector3D(0, 0, order.O))
+        self.root.setProperty("eulerRotation", QVector3D(0, 0, order.O or 0.0))

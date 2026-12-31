@@ -88,8 +88,14 @@ def main_opt(
         logger.error("No QWindow root loaded, exiting.")
         sys.exit(-1)
     scene_qml = root.findChild(QObject, "Scene")
+    if scene_qml is None:
+        logger.error("QML Scene object not found, exiting.")
+        sys.exit(-1)
     view3d_backend = View3DBackend(scene_qml)
     view3d_qml = scene_qml.findChild(QObject, "view")
+    if view3d_qml is None:
+        logger.error("QML view object not found, exiting.")
+        sys.exit(-1)
     view3d_qml.setProperty("view3DBackend", view3d_backend)
     root.setProperty("isConnected", False)
     root.setProperty("starterChecked", False)
@@ -98,7 +104,11 @@ def main_opt(
     obstacle_storage = ObstacleStorage()
     root.setProperty("obstacleStorage", obstacle_storage)
 
-    table = Table(view3d_qml.findChild(QObject, "table"))
+    table_node = view3d_qml.findChild(QObject, "table")
+    if table_node is None:
+        logger.error("QML table object not found, exiting.")
+        sys.exit(-1)
+    table = Table(table_node)
     root.setProperty("table", table)
 
     def request_quit() -> None:

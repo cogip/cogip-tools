@@ -5,7 +5,7 @@ import typer
 
 from cogip.scservo_sdk import COMM_SUCCESS
 from . import logger
-from .common import init_servo
+from .common import get_servo_context, init_servo
 
 
 def cmd_ping(
@@ -18,9 +18,7 @@ def cmd_ping(
         ),
     ],
 ):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
 
     port_handler, packet_handler = init_servo(port, baud_rate)
 
