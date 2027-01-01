@@ -176,4 +176,7 @@ exclude = [
     "cogip/protobuf/*_pb2.py",
 ]
 
+[tool.ty.environment]
+extra-paths = ["./typings"]
+
 [tool.ty.rules]

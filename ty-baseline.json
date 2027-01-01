@@ -3781,12 +3781,6 @@
     ],
     "cogip/tools/scservo/reg_write.py": [
       {
-        "rule": "import-not-found",
-        "startColumn": 5,
-        "endColumn": 10,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-argument-type",
         "startColumn": 46,
         "endColumn": 50,
@@ -3806,12 +3800,6 @@
       }
     ],
     "cogip/tools/scservo/sync_write.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 5,
-        "endColumn": 10,
-        "lineCount": 1
-      },
       {
         "rule": "invalid-argument-type",
         "startColumn": 46,
@@ -3833,12 +3821,6 @@
     ],
     "cogip/tools/scservo/wheel.py": [
       {
-        "rule": "import-not-found",
-        "startColumn": 5,
-        "endColumn": 10,
-        "lineCount": 1
-      },
-      {
         "rule": "invalid-argument-type",
         "startColumn": 46,
         "endColumn": 50,
@@ -3852,12 +3834,6 @@
       }
     ],
     "cogip/tools/scservo/write.py": [
-      {
-        "rule": "import-not-found",
-        "startColumn": 5,
-        "endColumn": 10,
-        "lineCount": 1
-      },
       {
         "rule": "invalid-argument-type",
         "startColumn": 46,

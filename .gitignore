@@ -2,6 +2,7 @@
 __pycache__
 py.typed
 *.pyi
+!typings/*.pyi
 !cogip/protobuf/*.pyi
 *.egg-info
 .vscode
