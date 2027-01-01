@@ -9,7 +9,7 @@ import typer
 from numpy.typing import NDArray
 
 from cogip.cpp.drivers.ydlidar_g2 import YDLidar
-from cogip.cpp.libraries.shared_memory import LockName, SharedMemory
+from cogip.cpp.libraries.shared_memory import LockName, SharedMemory, WritePriorityLock
 from cogip.cpp.libraries.utils import LidarDataConverter
 from .gui import start_gui
 from .web import start_web, stop_web
@@ -54,7 +54,7 @@ def main_opt(
             "--port",
             help="Serial port.",
         ),
-    ] = "/dev/ttyUSB0",
+    ] = Path("/dev/ttyUSB0"),
     gui: Annotated[
         bool,
         typer.Option(
@@ -163,15 +163,15 @@ def main_opt(
 
     lidar.stop()
     lidar.disconnect()
-    lidar = None
+    lidar: YDLidar | None = None
 
-    table_limits = None
-    pose_current_buffer = None
-    lidar_coords_lock = None
-    lidar_coords = None
-    lidar_data_lock = None
-    lidar_data = None
-    shared_memory = None
+    table_limits: NDArray | None = None
+    pose_current_buffer: NDArray | None = None
+    lidar_coords_lock: WritePriorityLock | None = None
+    lidar_coords: NDArray | None = None
+    lidar_data_lock: WritePriorityLock | None = None
+    lidar_data: NDArray | None = None
+    shared_memory: SharedMemory | None = None
 
 
 def main():

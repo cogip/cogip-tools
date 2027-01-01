@@ -10,6 +10,7 @@ import cv2
 import numpy as np
 import polling2
 import socketio
+import socketio.exceptions
 
 from cogip import logger
 from .codecs import VideoCodec
@@ -27,12 +28,12 @@ class CameraHandler:
     Handle camera initialization, sample detection.
     """
 
-    _camera_device: Path = None  # Camera device
-    _camera_codec: VideoCodec = None  # Video codec
-    _camera_frame_width: int = None  # Camera frame width
-    _camera_frame_height: int = None  # Camera frame height
-    _camera_capture: cv2.VideoCapture = None  # OpenCV video capture
-    _last_frame: SharedMemory = None  # Last generated frame to stream on web server
+    _camera_device: Path | None = None  # Camera device
+    _camera_codec: VideoCodec | None = None  # Video codec
+    _camera_frame_width: int | None = None  # Camera frame width
+    _camera_frame_height: int | None = None  # Camera frame height
+    _camera_capture: cv2.VideoCapture | None = None  # OpenCV video capture
+    _last_frame: SharedMemory | None = None  # Last generated frame to stream on web server
     _frame_rate: float = 6  # Number of images processed by seconds
     _exiting: bool = False  # Exit requested if True
 
@@ -89,21 +90,18 @@ class CameraHandler:
             self._camera_capture = None
             return
 
-        fourcc = cv2.VideoWriter_fourcc(*self.settings.camera_codec.value)
+        fourcc = cv2.VideoWriter_fourcc(*self.settings.camera_codec.value)  # ty: ignore[missing-attribute]
         ret = self._camera_capture.set(cv2.CAP_PROP_FOURCC, fourcc)
         if not ret:
             logger.warning(f"Video codec {self.settings.camera_codec} not supported")
-            self.settings.camera_codec = None
 
         ret = self._camera_capture.set(cv2.CAP_PROP_FRAME_WIDTH, self.settings.camera_width)
         if not ret:
             logger.warning(f"Frame width {self.settings.camera_width} not supported")
-            self.settings.camera_width = None
 
         ret = self._camera_capture.set(cv2.CAP_PROP_FRAME_HEIGHT, self.settings.camera_height)
         if not ret:
             logger.warning(f"Frame height {self.settings.camera_height} not supported")
-            self.settings.camera_height = None
 
     def close_camera(self) -> None:
         """
@@ -199,6 +197,8 @@ class CameraHandler:
         and generate image to stream.
         """
         image_color: np.ndarray
+        if self._camera_capture is None:
+            raise Exception("Camera handler: Camera is not open")
         ret, image_color = self._camera_capture.read()
         if not ret:
             raise Exception("Camera handler: Cannot read frame.")
@@ -215,8 +215,11 @@ class CameraHandler:
         frame = encoded_image.tobytes()
         self.open_last_frame(len(frame))
 
-        if self._last_frame:
-            self._last_frame.buf[0 : len(frame)] = frame
+        last_frame = self._last_frame
+        if last_frame is not None:
+            frame_buffer = last_frame.buf
+            if frame_buffer is not None:
+                frame_buffer[0 : len(frame)] = frame
 
         if self.record_writer:
             self.record_writer.write(image_stream)
@@ -235,7 +238,7 @@ class CameraHandler:
         logger.info(f"Start recording video in {self.record_filename}")
         self.record_writer = cv2.VideoWriter(
             str(self.record_filename),
-            cv2.VideoWriter_fourcc(*"mp4v"),
+            cv2.VideoWriter_fourcc(*"mp4v"),  # ty: ignore[missing-attribute]
             self._frame_rate,
             (self.settings.camera_width, self.settings.camera_height),
         )

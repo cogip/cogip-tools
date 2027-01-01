@@ -112,7 +112,7 @@ def cmd_detect(
         typer.Option(
             "-i",
             "--id",
-            min=0,
+            ge=0,
             help="Robot ID.",
             envvar=["ROBOT_ID", "CAMERA_ID"],
         ),
@@ -123,14 +123,14 @@ def cmd_detect(
             help="Name of the camera",
             envvar="CAMERA_NAME",
         ),
-    ] = CameraName.rpicam.name,
+    ] = CameraName.rpicam,
     camera_codec: Annotated[
         VideoCodec,
         typer.Option(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(
@@ -150,8 +150,8 @@ def cmd_detect(
         typer.Option(
             help="Define the robot position",
             envvar="CAMERA_ROBOT_POSITION",
-            min=1,
-            max=6,
+            ge=1,
+            le=6,
         ),
     ] = None,
 ):
@@ -266,7 +266,7 @@ def cmd_detect(
                         logger.warning(f"Unknown marker found: {marker_id}")
                         continue
 
-                    _, rvec, tvec = cv2.solvePnP(
+                    _, rvec, tvec = cv2.solvePnP(  # ty: ignore[no-matching-overload]
                         get_marker_points(marker_sizes[marker_id]),
                         corner,
                         camera_matrix,
@@ -341,7 +341,7 @@ def get_camera_position_on_table(
 
     for id, corners in table_markers.items():
         # Get marker coordinates in the camera coordinate system
-        _, rvec, tvec = cv2.solvePnP(
+        _, rvec, tvec = cv2.solvePnP(  # ty: ignore[no-matching-overload]
             get_marker_points(marker_sizes[id]),
             corners,
             camera_matrix,
@@ -414,7 +414,10 @@ def get_camera_position_in_robot(
     """
 
     # Robot in Table frame (Transformation T_rt)
+    if robot_position.O is None:
+        raise ValueError("Robot orientation is required to compute extrinsic parameters")
     robot_angle_rad = np.deg2rad(robot_position.O)
+    table_camera_rvec = np.asarray(table_camera_rvec, dtype=np.float64).reshape(3)
     R_rt = np.array(
         [
             [np.cos(robot_angle_rad), -np.sin(robot_angle_rad), 0],
@@ -456,5 +459,4 @@ def get_camera_position_in_robot(
         roll=rvec_cr_degrees[0],
         pitch=rvec_cr_degrees[1],
         yaw=rvec_cr_degrees[2],
-        angle=rvec_cr_degrees[2],  # Backward compatibility
     )

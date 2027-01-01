@@ -8,7 +8,7 @@ from typing import Annotated
 import typer
 from numpy.typing import NDArray
 
-from cogip.cpp.drivers.lidar_ld19 import BaudRate, LDLidarDriver
+from cogip.cpp.drivers.lidar_ld19 import LDLidarDriver
 from cogip.cpp.libraries.shared_memory import LockName, SharedMemory
 from cogip.cpp.libraries.utils import LidarDataConverter
 from .gui import start_gui
@@ -48,7 +48,7 @@ def main_opt(
             "--port",
             help="Serial port.",
         ),
-    ] = "/dev/ttyUSB0",
+    ] = Path("/dev/ttyUSB0"),
     gui: Annotated[
         bool,
         typer.Option(
@@ -114,7 +114,7 @@ def main_opt(
     lidar_data_converter.set_table_limits_margin(TABLE_LIMITS_MARGIN)
     lidar_data_converter.start()
 
-    res = lidar.connect(str(port), BaudRate.BAUD_230400)
+    res = lidar.connect(str(port))
     if not res:
         print("Error: Lidar connection failed.")
         return

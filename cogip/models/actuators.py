@@ -89,7 +89,7 @@ class PositionalActuatorCommand(BaseModel):
 
     def pb_copy(self, message: PB_PositionalActuatorCommand) -> None:
         """Copy values to Protobuf message"""
-        message.id = self.id
+        message.id = int(self.id)  # ty: ignore[invalid-assignment]
         message.command = self.command
         message.speed = self.speed
         message.timeout = self.timeout

@@ -82,6 +82,11 @@ class Action:
         """
         self.recycled = True
 
+    def restore(self) -> None:
+        """
+        Restore temporary shared state modified by this action.
+        """
+
     @property
     def pose_current(self) -> models.Pose:
         return self.planner.pose_current
@@ -96,8 +101,8 @@ class Action:
         await self.act_before_action()
 
         # Update countdown
-        self.planner.game_context.countdown -= asyncio.sleep.total_sleep
-        asyncio.sleep.reset()
+        self.planner.game_context.countdown -= asyncio.sleep.total_sleep  # ty: ignore[missing-attribute]
+        asyncio.sleep.reset()  # ty: ignore[missing-attribute]
 
         while len(self.poses) and self.planner.game_context.countdown > 0:
             pose = self.poses.pop(0)
@@ -110,8 +115,11 @@ class Action:
                 (self.planner.pose_current.x, self.planner.pose_current.y),
                 (pose.x, pose.y),
             )
-            self.planner.game_context.countdown -= asyncio.sleep.total_sleep + distance / average_speed
-            asyncio.sleep.reset()
+            self.planner.game_context.countdown -= (
+                asyncio.sleep.total_sleep  # ty: ignore[missing-attribute]
+                + distance / average_speed
+            )
+            asyncio.sleep.reset()  # ty: ignore[missing-attribute]
 
             # Update pose_current
             self.planner.pose_current.x = pose.x
@@ -121,8 +129,8 @@ class Action:
         await self.act_after_action()
 
         # Update countdown
-        self.planner.game_context.countdown -= asyncio.sleep.total_sleep
-        asyncio.sleep.reset()
+        self.planner.game_context.countdown -= asyncio.sleep.total_sleep  # ty: ignore[missing-attribute]
+        asyncio.sleep.reset()  # ty: ignore[missing-attribute]
 
     def __str__(self) -> str:
         return f"Action[0x{id(self):x}]({self.name})"

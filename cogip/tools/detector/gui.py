@@ -154,7 +154,10 @@ class DetectorGUI:
             )
             self.cluster_scatters.append(scatter)
 
-        for i, obstacle in enumerate(self.detector.shared_detector_obstacles):
+        shared_obstacles = self.detector.shared_detector_obstacles
+        if shared_obstacles is None:
+            return
+        for i, obstacle in enumerate(shared_obstacles):
             center_x = obstacle.x
             center_y = obstacle.y
             radius = obstacle.radius
@@ -182,6 +185,8 @@ class DetectorGUI:
         ylim = self.ax.get_ylim()
 
         x_data, y_data = event.xdata, event.ydata
+        if x_data is None or y_data is None:
+            return
         zoom_factor = 1.1 if event.button == "down" else 0.9
 
         x_left = x_data - zoom_factor * (x_data - xlim[0])

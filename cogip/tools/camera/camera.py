@@ -4,6 +4,7 @@ from typing import final
 
 import cv2
 import cv2.typing
+import numpy as np
 from linuxpy.video import device
 
 from cogip.cpp.libraries.shared_memory import LockName, SharedMemory, WritePriorityLock
@@ -79,6 +80,8 @@ class USBCamera(Camera):
 
     @final
     def read(self) -> tuple[cv2.typing.MatLike | None, cv2.typing.MatLike | None]:
+        if self.camera is None:
+            raise RuntimeError("Camera is not initialized")
         ret, frame = self.camera.read()
         if not ret:
             return None, None
@@ -102,7 +105,10 @@ class USBCamera(Camera):
 
         logger.info("  - Frame sizes:")
         frame_sizes: set[tuple[device.PixelFormat, int, int]] = set()
-        for frame_size in camera.info.frame_sizes:
+        info = getattr(camera, "info", None)
+        if info is None:
+            return
+        for frame_size in info.frame_sizes():
             frame_size: device.FrameType
             frame_sizes.add((frame_size.pixel_format, frame_size.width, frame_size.height))
 
@@ -110,7 +116,10 @@ class USBCamera(Camera):
             logger.info(f"    - {pixel_format.name:>5s} - {width:4d} x {height:4d}")
 
         logger.info("  - Available controls:")
-        for control in camera.controls.values():
+        controls = getattr(camera, "controls", None)
+        if controls is None:
+            return
+        for control in controls.values():
             match type(control):
                 case device.BooleanControl:
                     control: device.BooleanControl
@@ -119,7 +128,7 @@ class USBCamera(Camera):
                     control: device.IntegerControl
                     logger.info(
                         f"    - {control.name} - value={control.value} - default={control.default}"
-                        f" - min={control.minimum} - max={control.maximum}"
+                        f" - ge={control.minimum} - le={control.maximum}"
                     )
                 case device.MenuControl:
                     control: device.MenuControl
@@ -173,7 +182,10 @@ class RPiCamera(Camera):
 
     @final
     def read(self) -> tuple[cv2.typing.MatLike | None, cv2.typing.MatLike | None]:
-        request = self.camera.capture_request()
+        camera = getattr(self, "camera", None)
+        if camera is None:
+            raise RuntimeError("Picamera2 camera is not initialized")
+        request = camera.capture_request()
         main = request.make_array("main")
         lores = request.make_array("lores")
         request.release()
@@ -190,8 +202,9 @@ class RPiCamera(Camera):
 
     @final
     def close(self):
-        if getattr(self, "camera", None) is not None:
-            self.camera.close()
+        camera = getattr(self, "camera", None)
+        if camera is not None:
+            camera.close()
             self.camera = None
 
     @staticmethod
@@ -258,8 +271,10 @@ class SimCamera(Camera):
     @final
     def read(self) -> tuple[cv2.typing.MatLike | None, cv2.typing.MatLike | None]:
         # Copy and convert RGBA -> BGR for OpenCV
+        if self.shared_sim_camera_data is None or self.shared_sim_camera_data_lock is None:
+            raise RuntimeError("Simulated camera shared memory is not initialized")
         self.shared_sim_camera_data_lock.start_reading()
-        frame = cv2.cvtColor(self.shared_sim_camera_data, cv2.COLOR_RGBA2BGR)
+        frame = cv2.cvtColor(np.asarray(self.shared_sim_camera_data), cv2.COLOR_RGBA2BGR)
         self.shared_sim_camera_data_lock.finish_reading()
 
         if self.width != self.stream_width or self.height != self.stream_height:

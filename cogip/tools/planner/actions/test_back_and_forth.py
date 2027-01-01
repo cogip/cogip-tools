@@ -25,7 +25,7 @@ class BackAndForthAction(Action):
         table = get_table(self.planner.shared_properties.table)
         x = self.planner.pose_current.x
         y = table.y_min + table.y_max - self.planner.pose_current.y
-        angle = -self.planner.pose_current.O
+        angle = -self.planner.pose_current.O if self.planner.pose_current.O is not None else None
         pose1 = Pose(
             x=x,
             y=y,

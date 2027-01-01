@@ -56,7 +56,7 @@ class PlannerNamespace(socketio.AsyncNamespace):
         logger.info(f"[planner => copilot] Pose start: {pose}")
         await self.emit("pose_start", pose, namespace="/copilot")
 
-    async def on_wizard(self, sid, message: list[dict[str, Any]]):
+    async def on_wizard(self, sid, message: dict[str, Any]):
         """
         Callback on wizard message.
         Forward to dashboard.

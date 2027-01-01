@@ -32,6 +32,8 @@ class Robot:
         self.lidar_distances_changed: bool = False
 
         self.node = self.root.findChild(QObject, "Robot")
+        if self.node is None:
+            raise RuntimeError("Live robot node is not initialized")
         self.models = [m for m in self.node.children() if m.metaObject().className() == "QQuick3DModel"]
         for model in self.models:
             model.setObjectName(f"robot_{model.objectName()}")
@@ -44,6 +46,8 @@ class Robot:
             self.update_pose_current_timer.start()
 
         if self.virtual_detector:
+            if self.shm.shared_lidar_data is None:
+                return
             for i in range(360):
                 self.shm.shared_lidar_data[i][0] = i
                 self.shm.shared_lidar_data[i][2] = 255
@@ -70,14 +74,14 @@ class Robot:
                     self.lidar_ray_nodes[index] = q_object
 
                     try:
-                        signal_distance_changed: QtSignalInstance = q_object.distanceChanged
+                        signal_distance_changed = getattr(q_object, "distanceChanged")
                         if isinstance(signal_distance_changed, QtSignalInstance):
                             signal_distance_changed.connect(partial(self.handle_distance_changed, index))
                     except AttributeError:
                         continue
 
                 try:
-                    signal_post_lidar_update: QtSignalInstance = self.view.postLidarUpdate
+                    signal_post_lidar_update = getattr(self.view, "postLidarUpdate")
                     if isinstance(signal_post_lidar_update, QtSignalInstance):
                         signal_post_lidar_update.connect(self.post_lidar_update)
                 except AttributeError:
@@ -104,13 +108,15 @@ class Robot:
         """
         self.root.setProperty("x", pose_current.x)
         self.root.setProperty("y", pose_current.y)
-        self.root.setProperty("eulerRotation", QVector3D(0, 0, pose_current.O))
+        self.root.setProperty("eulerRotation", QVector3D(0, 0, pose_current.O or 0))
 
     def handle_distance_changed(self, index: int) -> None:
         q_object = self.lidar_ray_nodes.get(index)
         if not q_object:
             return
         distance = q_object.property("distance")
+        if self.shm.shared_lidar_data is None:
+            return
         if abs(distance - self.shm.shared_lidar_data[index][1]) < 1.0:
             return
         self.lidar_distances_changed = True
@@ -122,4 +128,5 @@ class Robot:
         """
         if self.lidar_distances_changed:
             self.lidar_distances_changed = False
-            self.shm.shared_lidar_data_lock.post_update()
+            if self.shm.shared_lidar_data_lock is not None:
+                self.shm.shared_lidar_data_lock.post_update()

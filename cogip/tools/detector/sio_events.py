@@ -20,7 +20,7 @@ class SioEvents(socketio.ClientNamespace):
         """
         On connection to cogip-server, start detector threads.
         """
-        polling2.poll(lambda: self.client.connected is True, step=0.2, poll_forever=True)
+        polling2.poll(lambda: getattr(self.client, "connected", False) is True, step=0.2, poll_forever=True)
         logger.info("Connected to cogip-server")
         self.emit("connected", self.detector.lidar_port is None)
         self.emit("register_menu", {"name": "detector", "menu": menu.model_dump()})
@@ -84,4 +84,5 @@ class SioEvents(socketio.ClientNamespace):
                 if self.detector.lidar:
                     self.detector.lidar.set_min_intensity(value)
             case "sensor_delay":
-                self.detector.lidar_data_converter.set_pose_current_index(value)
+                if self.detector.lidar_data_converter is not None:
+                    self.detector.lidar_data_converter.set_pose_current_index(value)

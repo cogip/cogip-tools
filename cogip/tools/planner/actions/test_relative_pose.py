@@ -31,6 +31,7 @@ class TestRelativePoseAction(Action):
         self.robot_width = self.planner.shared_properties.robot_width
         self.planner.shared_properties.robot_width = 0
         self.fixed_obstacles = self.planner.game_context.fixed_obstacles
+        self.fixed_obstacles_backup = dict(self.fixed_obstacles)
         self.fixed_obstacles.clear()
 
         self.centers = [
@@ -44,8 +45,13 @@ class TestRelativePoseAction(Action):
 
     async def after_action(self):
         self.logger.info(f"{self.name}: after_action")
+        self.restore()
+
+    def restore(self) -> None:
         self.planner.shared_properties.robot_width = self.robot_width
         self.planner.shared_properties.avoidance_strategy = self.avoidance_strategy_backup
+        self.fixed_obstacles.clear()
+        self.fixed_obstacles.update(self.fixed_obstacles_backup)
 
     async def generate_poses(self):
         if not self.centers:

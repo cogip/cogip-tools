@@ -17,7 +17,7 @@ def cmd_capture(
         typer.Option(
             "-i",
             "--id",
-            min=0,
+            ge=0,
             help="Robot ID.",
             envvar=["ROBOT_ID", "CAMERA_ID"],
         ),
@@ -28,14 +28,14 @@ def cmd_capture(
             help="Name of the camera",
             envvar="CAMERA_NAME",
         ),
-    ] = CameraName.rpicam.name,
+    ] = CameraName.rpicam,
     camera_codec: Annotated[
         VideoCodec,
         typer.Option(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(
@@ -148,9 +148,9 @@ def cmd_capture(
         i -= 1
 
         _, _, marker_corners, marker_ids = board_detector.detectBoard(frame)
-        cv2.aruco.drawDetectedMarkers(stream_frame, marker_corners, marker_ids)
+        cv2.aruco.drawDetectedMarkers(stream_frame, marker_corners, marker_ids)  # ty: ignore[no-matching-overload]
 
-        cv2.imshow(preview_window_name, stream_frame)
+        cv2.imshow(preview_window_name, stream_frame)  # ty: ignore[no-matching-overload]
 
     camera.close()
     logger.info(f"Writing captured frames in: {camera.capture_path}")

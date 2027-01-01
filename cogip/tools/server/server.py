@@ -80,7 +80,11 @@ class Server:
             logger=False,
             engineio_logger=False,
         )
-        self.app = socketio.ASGIApp(self.sio, on_startup=notify_systemd)
+        self.app = socketio.ASGIApp(
+            self.sio,
+            on_startup=self.start,
+            on_shutdown=self.stop,
+        )
         self.sio.register_namespace(namespaces.DashboardNamespace(self))
         self.sio.register_namespace(namespaces.MonitorNamespace(self))
         self.sio.register_namespace(namespaces.CopilotNamespace(self))
@@ -92,12 +96,7 @@ class Server:
         self.sio.register_namespace(namespaces.FirmwareTelemetryNamespace(self))
         self.sio.register_namespace(namespaces.FirmwareCalibrationNamespace(self))
 
-        self.dashboard_updater_loop.start()
-
-        self.new_path_event_task = asyncio.create_task(
-            self.new_path_event_loop(),
-            name="Server: Task New Path Event Watcher Loop",
-        )
+        self.new_path_event_task: asyncio.Task | None = None
 
         # Overload default Uvicorn exit handler
         UvicornServer.handle_exit = Server.handle_exit
@@ -110,6 +109,24 @@ class Server:
         @self.sio.on("*")
         def catch_all(event, sid, data):
             logger.warning(f"A client tried to send data to namespace / (sid={sid}, event={event})")
+
+    async def start(self) -> None:
+        notify_systemd()
+        self.dashboard_updater_loop.start()
+        self.new_path_event_task = asyncio.create_task(
+            self.new_path_event_loop(),
+            name="Server: Task New Path Event Watcher Loop",
+        )
+
+    async def stop(self) -> None:
+        await self.dashboard_updater_loop.stop()
+        if self.new_path_event_task:
+            self.new_path_event_task.cancel()
+            try:
+                await self.new_path_event_task
+            except asyncio.CancelledError:
+                logger.info("Server: Task New Path Event Watcher Loop stopped")
+            self.new_path_event_task = None
 
     async def register_menu(self, namespace: str, data: dict[str, Any]) -> None:
         if not (name := data.get("name")):
@@ -131,6 +148,8 @@ class Server:
         exit_entry = models.MenuEntry(cmd="exit", desc="Exit Menu")
         menu.entries.append(exit_entry)
         self.context.tool_menus[ns_name] = menu
+        if self.context.current_tool_menu is None:
+            return
         await self.sio.emit(
             "tool_menu",
             self.context.tool_menus[self.context.current_tool_menu].model_dump(),
@@ -138,6 +157,13 @@ class Server:
         )
 
     async def update_dashboard(self):
+        if (
+            Server._shared_pose_current_buffer is None
+            or Server._shared_circle_obstacles is None
+            or Server._shared_rectangle_obstacles is None
+        ):
+            logger.warning("Server: Shared memory buffers are not initialized")
+            return
         shared_pose_current = Server._shared_pose_current_buffer.last
         pose_current = {
             "x": shared_pose_current.x,
@@ -175,7 +201,15 @@ class Server:
         logger.info("Server: Task New Path Event Watcher Loop started")
         try:
             while True:
-                await asyncio.to_thread(Server._shared_avoidance_path_lock.wait_update)
+                if (
+                    Server._shared_avoidance_path_lock is None
+                    or Server._shared_pose_current_buffer is None
+                    or Server._shared_avoidance_path is None
+                ):
+                    raise RuntimeError("Server shared memory buffers are not initialized")
+                updated = await asyncio.to_thread(Server._shared_avoidance_path_lock.wait_update, 1.0)
+                if not updated:
+                    continue
                 shared_pose_current = Server._shared_pose_current_buffer.last
                 path = [{"x": shared_pose_current.x, "y": shared_pose_current.y, "O": shared_pose_current.angle}]
                 for pose in Server._shared_avoidance_path:

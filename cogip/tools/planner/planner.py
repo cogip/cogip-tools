@@ -9,10 +9,11 @@ from datetime import UTC, datetime
 from functools import partial
 from multiprocessing import Manager, Process
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import Mock
 
 import socketio
+import socketio.exceptions
 from colorzero import Color
 from gpiozero import RGBLED, Button, OutputDevice
 from gpiozero.pins.mock import MockFactory
@@ -35,7 +36,7 @@ from cogip.models.actuators import ActuatorState
 from cogip.tools.copilot.controller import ControllerEnum
 from cogip.utils.asyncloop import AsyncLoop
 from . import actuators, cameras, logger, pose, sio_events
-from .actions import StrategyEnum, action, strategy, strategy_classes
+from .actions import StrategyEnum, action, get_strategy_class, get_strategy_name
 from .avoidance.avoidance import AvoidanceStrategy
 from .avoidance.process import avoidance_process
 from .context import GameContext
@@ -76,7 +77,7 @@ class Planner:
         scservos_baud_rate: int,
         disable_fixed_obstacles: bool,
         table: TableEnum,
-        strategy_enum: StrategyEnum,
+        strategy_enum: StrategyEnum,  # ty: ignore[invalid-type-form]
         start_position: StartPositionEnum,
         avoidance_strategy: AvoidanceStrategy,
         goap_depth: int,
@@ -123,7 +124,7 @@ class Planner:
         self.debug = debug
 
         self.shared_memory: SharedMemory | None = None
-        self.shared_properties: SharedProperties | None = None
+        self.shared_properties: SharedProperties
         self.shared_pose_current_lock: WritePriorityLock | None = None
         self.shared_pose_current_buffer: SharedPoseBuffer | None = None
         self.shared_table_limits: NDArray | None = None
@@ -139,9 +140,6 @@ class Planner:
         self.shared_avoidance_path: SharedPoseOrderList | None = None
         self.shared_avoidance_path_lock: WritePriorityLock | None = None
         self.create_shared_memory()
-
-        # Fix type checker after shared memory creation
-        self.shared_properties: SharedProperties
 
         # Update shared memory properties
         self.shared_properties.robot_id = robot_id
@@ -171,7 +169,7 @@ class Planner:
         self.start_positions = StartPositions(self.shared_properties)
         self.process_manager = Manager()
         self.action: action.Action | None = None
-        self.strategy = strategy_classes.get(self.shared_properties.strategy, strategy.Strategy)(self)
+        self.strategy = get_strategy_class(self.shared_properties.strategy)(self)
         self.obstacles_updater_loop = AsyncLoop(
             "Obstacles updater loop",
             obstacle_updater_interval,
@@ -279,7 +277,6 @@ class Planner:
             self.shared_table_limits = None
             self.shared_pose_current_buffer = None
             self.shared_pose_current_lock = None
-            self.shared_properties = None
             self.shared_memory = None
 
     async def connect(self):
@@ -311,6 +308,8 @@ class Planner:
         """
         Get the current pose of the robot.
         """
+        if self.shared_pose_current_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
         pose = self.shared_pose_current_buffer.last
         return models.Pose(x=pose.x, y=pose.y, O=pose.angle, mirrored=True)
 
@@ -321,12 +320,14 @@ class Planner:
         logger.info("Planner: start")
         self.loop = asyncio.get_running_loop()
         self.create_shared_memory()
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_exiting = False
         # Send game_reset to FW before start_pose emitted by soft_reset or it will be ignored
         await self.sio_ns.emit("game_reset")
         await self.soft_reset()
         await self.event_manager.start_loops()
-        await self.sio_ns.emit("starter_changed", self.starter.is_pressed)
+        await self.sio_ns.emit("starter_changed", getattr(self.starter, "is_pressed"))
         self.obstacles_updater_loop.start()
         if self.oled_bus and self.oled_address:
             self.oled_update_loop.start()
@@ -367,6 +368,8 @@ class Planner:
         """
         Only reset context and strategy.
         """
+        if self.action is not None:
+            self.action.restore()
         if self.final_action_task and not self.final_action_task.done():
             self.final_action_task.cancel()
             try:
@@ -380,14 +383,18 @@ class Planner:
             self.starter_release_timestamp = None
         await self.set_controller(self.default_controller, True)
         table = get_table(self.shared_properties.table)
+        if self.shared_table_limits is None:
+            raise RuntimeError("Planner shared table limits are not initialized")
         self.shared_table_limits[0] = table.x_min
         self.shared_table_limits[1] = table.x_max
         self.shared_table_limits[2] = table.y_min
         self.shared_table_limits[3] = table.y_max
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_has_pose_order = False
         self.shared_memory.avoidance_has_new_pose_order = False
         self.flag_motor.off()
-        self.strategy = strategy_classes.get(StrategyEnum(self.shared_properties.strategy), strategy.Strategy)(self)
+        self.strategy = get_strategy_class(self.shared_properties.strategy)(self)
         await self.set_pose_start(self.start_positions.get())
         self.pami_event.clear()
         await self.sio_ns.emit("soft_reset")
@@ -397,11 +404,6 @@ class Planner:
             return
         self.playing = False
         await self.sio_ns.emit("game_end")
-        if self.robot_id == 1:
-            await actuators.front_arms_open(self)
-            await actuators.back_arms_open(self)
-            await actuators.front_grips_open(self)
-            await actuators.back_grips_open(self)
         if self.robot_id > 2:
             self.flag_motor.on()
         self.pose_order = None
@@ -456,7 +458,9 @@ class Planner:
 
         # When the firmware receives a pose start, it does not send its updated pose current,
         # so do it here.
-        self.shared_pose_current_buffer.push(pose_start.x, pose_start.y, pose_start.O)
+        if self.shared_pose_current_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
+        self.shared_pose_current_buffer.push(pose_start.x, pose_start.y, pose_start.O or 0.0)
         await self.sio_ns.emit("pose_start", pose_start.model_dump())
 
     @property
@@ -467,6 +471,8 @@ class Planner:
     def pose_order(self, new_pose: pose.Pose | None):
         logger.info(f"Planner: pose_order={new_pose.path_pose if new_pose else None}")
         self._pose_order = new_pose
+        if self.shared_memory is None:
+            raise RuntimeError("Planner shared memory is not initialized")
         self.shared_memory.avoidance_has_pose_order = False
         if new_pose is None:
             self.shared_memory.avoidance_has_new_pose_order = False
@@ -507,6 +513,8 @@ class Planner:
         if self.pose_order:
             await self.pose_order.act_intermediate_pose()
             self.pose_order.path_pose.to_shared(self.shared_avoidance_pose_order)
+            if self.shared_memory is None:
+                raise RuntimeError("Planner shared memory is not initialized")
             self.shared_memory.avoidance_has_new_pose_order = True
 
     async def next_pose_in_action(self):
@@ -571,6 +579,15 @@ class Planner:
             else:
                 shared_obstacles = self.shared_detector_obstacles
                 shared_lock = self.shared_detector_obstacles_lock
+            if (
+                shared_obstacles is None
+                or shared_lock is None
+                or self.shared_obstacles_lock is None
+                or self.shared_circle_obstacles is None
+                or self.shared_rectangle_obstacles is None
+            ):
+                logger.warning("Planner: Shared obstacle buffers are not initialized")
+                return
             shared_lock.start_reading()
             self.shared_obstacles_lock.start_writing()
             self.shared_circle_obstacles.clear()
@@ -578,7 +595,8 @@ class Planner:
 
             # Add dynamic obstacles
             for detector_obstacle in shared_obstacles:
-                if not table.contains(detector_obstacle, margin):
+                detector_vertex = models.Vertex(x=detector_obstacle.x, y=detector_obstacle.y)
+                if not table.contains(detector_vertex, int(margin)):
                     continue
                 if self.robot_id == 1:
                     radius = self.shared_properties.obstacle_radius
@@ -600,7 +618,7 @@ class Planner:
                 for fixed_obstacle in self.game_context.fixed_obstacles.values():
                     if not fixed_obstacle.enabled:
                         continue
-                    if not table.contains(fixed_obstacle, margin):
+                    if not table.contains(fixed_obstacle, int(margin)):
                         continue
                     self.shared_rectangle_obstacles.append(
                         x=fixed_obstacle.x,
@@ -625,7 +643,7 @@ class Planner:
                 f"{'Connected' if self.sio.connected else 'Not connected': <20}"
                 f"{'▶' if self.playing else '◼'}\n"
                 f"Camp: {self.camp.color.name}\n"
-                f"Strategy: {StrategyEnum(self.shared_properties.strategy).name}\n"
+                f"Strategy: {get_strategy_name(self.shared_properties.strategy)}\n"
                 f"Pose: {pose_current.x},{pose_current.y},{pose_current.O}\n"
                 f"Countdown: {self.game_context.countdown:.2f}"
             )
@@ -659,10 +677,14 @@ class Planner:
 
         if cmd == "config":
             # Get JSON Schema
-            schema_with_values = properties_schema.copy()
-            # Add current values in JSON Schema
-            for prop in schema_with_values["properties"]:
-                schema_with_values["properties"][prop]["value"] = getattr(self.shared_properties, prop)
+            properties_with_values: dict[str, dict[str, Any]] = {}
+            for prop, definition in properties_schema["properties"].items():
+                properties_with_values[prop] = cast(dict[str, Any], definition)
+                properties_with_values[prop]["value"] = getattr(self.shared_properties, prop)
+            schema_with_values: dict[str, Any] = {
+                **properties_schema,
+                "properties": properties_with_values,
+            }
             # Send config
             await self.sio_ns.emit("config", schema_with_values)
             return
@@ -732,6 +754,10 @@ class Planner:
         logger.info("Planner: cmd_stop()")
         self.playing = False
 
+    async def game_end(self):
+        logger.info("Planner: game end")
+        self.playing = False
+
     async def cmd_next(self):
         """
         Next command from the menu.
@@ -775,7 +801,7 @@ class Planner:
         Send strategy wizard message.
         """
         choices: list[tuple[str, str, str]] = []  # list of (category, value, name). Name can be used for display.
-        for strategy_enum in StrategyEnum:
+        for strategy_enum in StrategyEnum:  # ty: ignore[not-iterable]
             split = re.findall(r"[A-Z][a-z]*|[a-z]+|[0-9]+", strategy_enum.name)
             choices.append((strategy_enum.name, split[0], " ".join(split)))
         await self.sio_ns.emit(
@@ -784,7 +810,7 @@ class Planner:
                 "name": "Choose Strategy",
                 "type": "choice_str",
                 "choices": choices,
-                "value": StrategyEnum(self.shared_properties.strategy).name,
+                "value": get_strategy_name(self.shared_properties.strategy),
             },
         )
 
@@ -863,7 +889,7 @@ class Planner:
                 await self.soft_reset()
                 logger.info(f"Wizard: New camp: {self.camp.color.name}")
             case "Choose Strategy":
-                new_strategy = StrategyEnum[value]
+                new_strategy = StrategyEnum[value]  # ty: ignore[not-subscriptable]
                 if self.shared_properties.strategy == new_strategy:
                     return
                 self.shared_properties.strategy = new_strategy.val
@@ -880,8 +906,8 @@ class Planner:
                 if self.shared_properties.start_position == new_start_position:
                     return
                 if not self.start_positions.is_valid(new_start_position):
-                    message = f"Start position {new_start_position.name} invalid in current table and camp"
-                    logger.warning(f"Wizard: {message}")
+                    error_message = f"Start position {new_start_position.name} invalid in current table and camp"
+                    logger.warning(f"Wizard: {error_message}")
                     await self.sio_ns.emit(
                         "wizard",
                         {
@@ -921,9 +947,13 @@ class Planner:
                     return
                 await self.soft_reset()
                 logger.info(f"Wizard: New table: {value}")
-            case game_wizard_response if game_wizard_response.startswith("Game Wizard"):
+            case game_wizard_response if isinstance(game_wizard_response, str) and game_wizard_response.startswith(
+                "Game Wizard"
+            ):
                 await self.game_wizard.response(message)
-            case wizard_test_response if wizard_test_response.startswith("Wizard Test"):
+            case wizard_test_response if isinstance(wizard_test_response, str) and wizard_test_response.startswith(
+                "Wizard Test"
+            ):
                 logger.info(f"Wizard test response: {name} = {value}")
             case _:
                 logger.warning(f"Wizard: Unknown type: {name}")

@@ -68,7 +68,7 @@ class PBCom:
         """
         self.loop = asyncio.get_running_loop()
         self.can_reader = can.AsyncBufferedReader()
-        self.notifier = can.Notifier(bus=self.can_bus, listeners=[self.can_reader], timeout=None, loop=self.loop)
+        self.notifier = can.Notifier(bus=self.can_bus, listeners=[self.can_reader], timeout=0.0, loop=self.loop)
 
         try:
             await asyncio.gather(

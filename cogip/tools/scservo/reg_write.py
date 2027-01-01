@@ -7,13 +7,13 @@ from getch import getch
 
 from cogip.scservo_sdk import COMM_SUCCESS
 from . import logger
-from .common import init_servo
+from .common import get_servo_context, init_servo
 
 
 def cmd_reg_write(
     ctx: typer.Context,
     id: Annotated[
-        list[int] | None,
+        list[int],
         typer.Option(
             "-i",
             "--id",
@@ -24,8 +24,8 @@ def cmd_reg_write(
     positions: Annotated[
         list[int] | None,
         typer.Argument(
-            min=0,
-            max=1000,
+            ge=0,
+            le=1000,
             help="Positions.",
             envvar="SCSERVO_WRITE_POSITIONS",
         ),
@@ -35,8 +35,8 @@ def cmd_reg_write(
         typer.Option(
             "-s",
             "--speed",
-            min=0,
-            max=2400,
+            ge=0,
+            le=2400,
             help="Rotation speed.",
             envvar="SCSERVO_SPEED",
         ),
@@ -59,9 +59,7 @@ def cmd_reg_write(
         ),
     ] = None,
 ):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
     if positions is None:
         positions = [100, 200, 300]  # Default positions if no arguments are passed
 

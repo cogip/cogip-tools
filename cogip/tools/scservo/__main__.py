@@ -33,7 +33,7 @@ def common(
             help="Serial port.",
             envvar="SCSERVO_PORT",
         ),
-    ] = "/dev/ttyUSB0",
+    ] = Path("/dev/ttyUSB0"),
     baud_rate: Annotated[
         int,
         typer.Option(

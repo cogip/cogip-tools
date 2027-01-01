@@ -87,6 +87,8 @@ class EventManager:
         logger.info("Planner: Task New Path Event Watcher Loop started")
         try:
             while True:
+                if self.planner.shared_avoidance_path_lock is None:
+                    raise RuntimeError("Planner avoidance path lock is not initialized")
                 updated = await asyncio.to_thread(self.planner.shared_avoidance_path_lock.wait_update, 1.0)
                 if not updated:
                     continue
@@ -111,10 +113,11 @@ class EventManager:
                     continue
 
                 now = datetime.now(UTC)
-                self.planner.game_context.countdown = (
+                countdown = (
                     self.planner.game_context.game_duration
                     - (now - self.planner.countdown_start_timestamp).total_seconds()
                 )
+                self.planner.game_context.countdown = int(countdown)
 
                 logger.info(f"Planner: countdown = {self.planner.game_context.countdown: 3.2f}")
                 if (

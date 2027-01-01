@@ -61,7 +61,7 @@ class SCServos:
         self.properties.__setattr__(id.name, value)
 
     def read_all(self):
-        if not self.port_handler:
+        if not self.port_handler or not self.packet_handler:
             return
 
         for id in SCServoEnum:
@@ -71,7 +71,7 @@ class SCServos:
             self.update_property(id, current_position)
 
     def set(self, id: SCServoEnum, value: int, speed: int = 1000, reg_only: bool = False):
-        if not self.port_handler:
+        if not self.port_handler or not self.packet_handler:
             return
 
         if reg_only:
@@ -90,7 +90,7 @@ class SCServos:
             return
 
     def action(self):
-        if not self.port_handler:
+        if not self.port_handler or not self.packet_handler:
             return
 
         if not self.reg_props:

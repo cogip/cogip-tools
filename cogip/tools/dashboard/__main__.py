@@ -21,8 +21,8 @@ def main_opt(
         typer.Option(
             "-i",
             "--id",
-            min=0,
-            max=9,
+            ge=0,
+            le=9,
             help="Robot ID.",
             envvar=["ROBOT_ID"],
         ),
@@ -52,26 +52,30 @@ def main_opt(
     os.environ["ROBOT_ID"] = str(id)
 
     uvicorn_args = ("cogip.tools.dashboard.app:app",)
-    uvicorn_kwargs = {
-        "host": "0.0.0.0",
-        "port": 8080 + id,
-        "workers": 1,
-        "log_level": "warning",
-    }
-
     if reload:
         watch_dir = Path(__file__).parent.parent.parent
         run_process(
             watch_dir,
             target=uvicorn.run,
             args=uvicorn_args,
-            kwargs=uvicorn_kwargs,
+            kwargs={
+                "host": "0.0.0.0",
+                "port": 8080 + id,
+                "workers": 1,
+                "log_level": "warning",
+            },
             callback=changes_callback,
             watch_filter=PythonFilter(),
             debug=False,
         )
     else:
-        uvicorn.run(*uvicorn_args, **uvicorn_kwargs)
+        uvicorn.run(
+            "cogip.tools.dashboard.app:app",
+            host="0.0.0.0",
+            port=8080 + id,
+            workers=1,
+            log_level="warning",
+        )
 
 
 def main():

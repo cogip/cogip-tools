@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-import httpx
+import httpx2
 
 from cogip.models import CameraExtrinsicParameters, Camp, Pose
 from . import logger
@@ -11,17 +11,17 @@ if TYPE_CHECKING:
 
 async def snapshot():
     camp = Camp().color.value
-    async with httpx.AsyncClient() as client:
+    async with httpx2.AsyncClient() as client:
         try:
             response = await client.get(f"http://localhost:8100/snapshots?camp={camp}")
             if response.status_code != 200:
                 logger.warning(f"Request snapshot: Failed: {response.status_code}: {response.text}")
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(f"Request snapshot: HTTP Exception: {exc}")
 
 
 async def calibrate_camera(planner: "Planner") -> CameraExtrinsicParameters | None:
-    async with httpx.AsyncClient() as client:
+    async with httpx2.AsyncClient() as client:
         try:
             port = 8100 + planner.robot_id
             queries = f"x={planner.pose_current.x}"
@@ -32,7 +32,7 @@ async def calibrate_camera(planner: "Planner") -> CameraExtrinsicParameters | No
                 logger.warning(f"Request camera_calibration: Failed: {response.status_code}: {response.text}")
                 return None
             return CameraExtrinsicParameters.model_validate(response.json())
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(f"Request camera_calibration: HTTP Exception: {exc}")
             return None
         except Exception as exc:  # noqa
@@ -41,7 +41,7 @@ async def calibrate_camera(planner: "Planner") -> CameraExtrinsicParameters | No
 
 
 async def get_robot_position(planner: "Planner") -> Pose | None:
-    async with httpx.AsyncClient() as client:
+    async with httpx2.AsyncClient() as client:
         try:
             port = 8100 + planner.robot_id
             response = await client.get(f"http://robot{planner.robot_id}:{port}/robot_position")
@@ -51,7 +51,7 @@ async def get_robot_position(planner: "Planner") -> Pose | None:
             robot_pose: dict = response.json()
             robot_pose["mirrored"] = True
             return Pose.model_validate(robot_pose)
-        except httpx.HTTPError as exc:
+        except httpx2.HTTPError as exc:
             logger.error(f"Request robot_position: HTTP Exception: {exc}")
             return None
         except Exception as exc:  # noqa

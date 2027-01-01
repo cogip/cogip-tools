@@ -101,18 +101,18 @@ class Strategy(list[Action]):
             mock_planner = mock.MockPlanner(self.planner)
 
             strategy_copy = self.copy()
-            strategy_copy.planner = mock_planner
+            strategy_copy.planner = mock_planner  # ty: ignore[invalid-assignment]
 
             action = strategy_copy.pop(index)
 
             action_planner_backup = action.planner
             action_strategy_backup = action.strategy
-            action.planner = None
-            action.strategy = None
+            action.planner = None  # ty: ignore[invalid-assignment]
+            action.strategy = None  # ty: ignore[invalid-assignment]
             action_copy = copy.deepcopy(action)
             action.planner = action_planner_backup
             action.strategy = action_strategy_backup
-            action_copy.planner = mock_planner
+            action_copy.planner = mock_planner  # ty: ignore[invalid-assignment]
             action_copy.strategy = strategy_copy
 
             if action_copy.weight() == 0:

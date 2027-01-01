@@ -1,14 +1,13 @@
 #!/usr/bin/env python
 
 import time
+
 import serial
-import sys
-import platform
 
 DEFAULT_BAUDRATE = 1000000
-LATENCY_TIMER = 50 
+LATENCY_TIMER = 50
 
-class PortHandler(object):
+class PortHandler:
     def __init__(self, port_name):
         self.is_open = False
         self.baudrate = DEFAULT_BAUDRATE
@@ -24,10 +23,14 @@ class PortHandler(object):
         return self.setBaudRate(self.baudrate)
 
     def closePort(self):
+        if self.ser is None:
+            raise RuntimeError("Serial port is not open")
         self.ser.close()
         self.is_open = False
 
     def clearPort(self):
+        if self.ser is None:
+            raise RuntimeError("Serial port is not open")
         self.ser.flush()
 
     def setPortName(self, port_name):
@@ -51,16 +54,18 @@ class PortHandler(object):
         return self.baudrate
 
     def getBytesAvailable(self):
+        if self.ser is None:
+            raise RuntimeError("Serial port is not open")
         return self.ser.in_waiting
 
     def readPort(self, length):
-        if (sys.version_info > (3, 0)):
-            ret = self.ser.read(length)
-            return ret
-        else:
-            return [ord(ch) for ch in self.ser.read(length)]
+        if self.ser is None:
+            raise RuntimeError("Serial port is not open")
+        return self.ser.read(length)
 
     def writePort(self, packet):
+        if self.ser is None:
+            raise RuntimeError("Serial port is not open")
         return self.ser.write(packet)
 
     def setPacketTimeout(self, packet_length):
@@ -113,4 +118,4 @@ class PortHandler(object):
         if baudrate in [4800, 9600, 14400, 19200, 38400, 57600, 115200, 128000, 250000, 500000, 921600, 1000000]:
             return baudrate
         else:
-            return -1          
+            return -1

@@ -68,7 +68,7 @@ def main_opt(
     palette.setColor(QPalette.ColorRole.Accent, "#308cc6")
     app.setPalette(palette)
 
-    qmlRegisterType(View3DBackend, "View3DBackend", 1, 0, "View3DBackend")
+    qmlRegisterType(View3DBackend, "View3DBackend", 1, 0, "View3DBackend")  # ty: ignore[no-matching-overload]
 
     engine = QQmlApplicationEngine()
 
@@ -82,10 +82,20 @@ def main_opt(
         logger.error("No root objects loaded, exiting.")
         sys.exit(-1)
 
-    root: QWindow = engine.rootObjects()[0]
+    root_object = engine.rootObjects()[0]
+    root = root_object if isinstance(root_object, QWindow) else None
+    if root is None:
+        logger.error("No QWindow root loaded, exiting.")
+        sys.exit(-1)
     scene_qml = root.findChild(QObject, "Scene")
+    if scene_qml is None:
+        logger.error("QML Scene object not found, exiting.")
+        sys.exit(-1)
     view3d_backend = View3DBackend(scene_qml)
     view3d_qml = scene_qml.findChild(QObject, "view")
+    if view3d_qml is None:
+        logger.error("QML view object not found, exiting.")
+        sys.exit(-1)
     view3d_qml.setProperty("view3DBackend", view3d_backend)
     root.setProperty("isConnected", False)
     root.setProperty("starterChecked", False)
@@ -94,7 +104,11 @@ def main_opt(
     obstacle_storage = ObstacleStorage()
     root.setProperty("obstacleStorage", obstacle_storage)
 
-    table = Table(view3d_qml.findChild(QObject, "table"))
+    table_node = view3d_qml.findChild(QObject, "table")
+    if table_node is None:
+        logger.error("QML table object not found, exiting.")
+        sys.exit(-1)
+    table = Table(table_node)
     root.setProperty("table", table)
 
     def request_quit() -> None:

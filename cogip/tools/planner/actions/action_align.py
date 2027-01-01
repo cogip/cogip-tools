@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 from cogip import models
 from cogip.cpp.libraries.models import MotionDirection
 from cogip.models import Camp
-from cogip.tools.planner import actuators
 from cogip.tools.planner.actions.action import Action
 from cogip.tools.planner.actions.strategy import Strategy
 from cogip.tools.planner.avoidance.avoidance import AvoidanceStrategy
@@ -81,8 +80,6 @@ class AlignTopCornerAction(Action):
 
     async def before_align_top(self):
         self.logger.info(f"{self.name}: before_align_top")
-        await actuators.front_lift_mid(self.planner)
-        await actuators.back_lift_mid(self.planner)
 
     async def after_align_top(self):
         self.logger.info(f"{self.name}: after_align_top")
@@ -95,7 +92,10 @@ class AlignTopCornerAction(Action):
         )
         if self.planner.shared_properties.table == TableEnum.Training:
             new_pose_current.x -= 1000
-        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O)
+        pose_buffer = self.planner.shared_pose_current_buffer
+        if pose_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
+        pose_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", new_pose_current.pose.model_dump())
         await asyncio.sleep(0.5)
 
@@ -148,7 +148,10 @@ class AlignTopCornerAction(Action):
             y=-1500 + self.border_offset,
             O=90,
         )
-        self.planner.shared_pose_current_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O)
+        pose_buffer = self.planner.shared_pose_current_buffer
+        if pose_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
+        pose_buffer.push(new_pose_current.x, new_pose_current.y, new_pose_current.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", new_pose_current.model_dump())
         await asyncio.sleep(0.5)
 
@@ -174,6 +177,8 @@ class AlignTopCornerAction(Action):
         self.logger.info(f"{self.name}: after_step_forward_from_side")
 
         # Final pose
+        if self.final_pose is None:
+            raise RuntimeError("Align action final pose is not initialized")
         pose = Pose(
             x=self.final_pose.x,
             y=self.final_pose.y,
@@ -192,13 +197,10 @@ class AlignTopCornerAction(Action):
 
     async def after_final_pose(self):
         self.logger.info(f"{self.name}: after_final_pose")
-        await actuators.front_lift_down(self.planner)
-        await actuators.back_lift_down(self.planner)
 
     async def after_action(self):
         self.logger.info(f"{self.name}: after_action")
-        self.set_avoidance(self.avoidance_backup)
-        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
+        self.restore()
         if self.reset_countdown:
             now = datetime.now(UTC)
             self.planner.countdown_start_timestamp = now
@@ -206,6 +208,10 @@ class AlignTopCornerAction(Action):
                 "start_countdown",
                 (self.planner.robot_id, self.planner.game_context.game_duration, now.isoformat(), "deepskyblue"),
             )
+
+    def restore(self) -> None:
+        self.set_avoidance(self.avoidance_backup)
+        self.planner.shared_properties.disable_fixed_obstacles = self.disable_fixed_obstacles_backup
 
     def weight(self) -> float:
         return self.custom_weight
@@ -246,7 +252,10 @@ class AlignTopCornerCameraAction(AlignTopCornerAction):
             init_pose.x -= 1000
 
         self.logger.info(f"{self.name}: Emitting initial pose for camera detection: {init_pose}")
-        self.planner.shared_pose_current_buffer.push(init_pose.x, init_pose.y, init_pose.O)
+        pose_buffer = self.planner.shared_pose_current_buffer
+        if pose_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
+        pose_buffer.push(init_pose.x, init_pose.y, init_pose.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", init_pose.model_dump())
         await asyncio.sleep(0.5)
 
@@ -262,6 +271,9 @@ class AlignTopCornerCameraAction(AlignTopCornerAction):
             )
             if self.planner.shared_properties.table == TableEnum.Training:
                 current_pose.x -= 1000
-        self.planner.shared_pose_current_buffer.push(current_pose.x, current_pose.y, current_pose.O)
+        pose_buffer = self.planner.shared_pose_current_buffer
+        if pose_buffer is None:
+            raise RuntimeError("Planner pose buffer is not initialized")
+        pose_buffer.push(current_pose.x, current_pose.y, current_pose.O or 0.0)
         await self.planner.sio_ns.emit("pose_start", current_pose.model_dump())
         await asyncio.sleep(0.5)

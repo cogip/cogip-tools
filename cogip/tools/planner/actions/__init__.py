@@ -24,6 +24,9 @@ for path in Path(__file__).parent.glob("*.py"):
 
     try:
         spec = importlib.util.spec_from_file_location(module_name, module_path)
+        if spec is None or spec.loader is None:
+            logger.error(f"Cannot load planner action module: {module_path}")
+            sys.exit(1)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     except ImportError:
@@ -43,6 +46,28 @@ sorted_strategies = sorted(strategies_found, key=lambda cls: cls.__name__)
 strategies_map = {strip_action_name(strategy.__name__): i + 1 for i, strategy in enumerate(sorted_strategies)}
 StrategyEnum = ArgEnum("StrategyEnum", strategies_map)
 
-strategy_classes: dict[StrategyEnum, Strategy] = {
-    strategy: strategies_class for strategy, strategies_class in zip(StrategyEnum, sorted_strategies)
+strategy_classes: dict[ArgEnum, type[Strategy]] = {
+    strategy: strategies_class
+    for strategy, strategies_class in zip(list(StrategyEnum), sorted_strategies)  # ty: ignore[invalid-argument-type]
 }
+
+
+def get_strategy_enum(value: ArgEnum | int | str) -> ArgEnum | None:
+    if isinstance(value, ArgEnum):
+        return value
+    try:
+        return StrategyEnum(value)  # ty: ignore[not-callable]
+    except ValueError:
+        return None
+
+
+def get_strategy_name(value: ArgEnum | int | str) -> str | None:
+    strategy_enum = get_strategy_enum(value)
+    return strategy_enum.name if strategy_enum is not None else None
+
+
+def get_strategy_class(value: ArgEnum | int | str) -> type[Strategy]:
+    strategy_enum = get_strategy_enum(value)
+    if strategy_enum is not None:
+        return strategy_classes.get(strategy_enum, Strategy)
+    return Strategy

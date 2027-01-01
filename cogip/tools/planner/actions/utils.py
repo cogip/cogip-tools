@@ -32,7 +32,10 @@ def get_relative_pose(
         # in blue, reflection in yellow. front is radial and survives untouched.
         camp = models.Camp()
         side_offset = camp.adapt_y(side_offset)
-        angular_offset = camp.adapt_angle(angular_offset)
+        adapted_angular_offset = camp.adapt_angle(angular_offset)
+        if adapted_angular_offset is None:
+            raise ValueError("Unable to adapt angular offset")
+        angular_offset = adapted_angular_offset
 
     # This function calculates a new pose relative to a reference pose.
     new_x = (

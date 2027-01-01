@@ -290,7 +290,7 @@ class FirmwareAdapter:
             for square_num in range(num_squares):
                 progress.update(task, square=square_num + 1)
                 for waypoint_idx, waypoint in enumerate(SQUARE_PATH_CCW):
-                    orientation_degrees = math.degrees(waypoint.O)
+                    orientation_degrees = math.degrees(waypoint.O or 0.0)
                     logger.debug(
                         f"Square {square_num + 1}/{num_squares}, waypoint {waypoint_idx + 1}/4: "
                         f"({waypoint.x}, {waypoint.y}, {orientation_degrees}°)"

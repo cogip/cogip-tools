@@ -37,7 +37,7 @@ class Detector:
     """
 
     TABLE_LIMITS_MARGIN: int = 50
-    YDLIDAR_READY_TIMEOUT_MS: int = 10000
+    LIDAR_READY_TIMEOUT_MS: int = 10000
 
     def __init__(
         self,
@@ -123,6 +123,7 @@ class Detector:
 
         self.lidar: LDLidarDriver | YDLidar | None = None
         self.clusters: list[NDArray] = []
+        self.retry_connection: bool = False
 
         self.obstacles_updater_loop = ThreadLoop(
             "Obstacles updater loop",
@@ -206,6 +207,8 @@ class Detector:
         Start updating obstacles list.
         """
         self.create_shared_memory()
+        if self.lidar_data_converter is None:
+            raise RuntimeError("Detector lidar data converter is not initialized")
         self.lidar_data_converter.start()
         self.start_lidar()
         self.obstacles_updater_loop.start()
@@ -216,7 +219,8 @@ class Detector:
         """
         self.obstacles_updater_loop.stop()
         self.stop_lidar()
-        self.lidar_data_converter.stop()
+        if self.lidar_data_converter is not None:
+            self.lidar_data_converter.stop()
         self.delete_shared_memory()
 
     def try_connect(self):
@@ -292,18 +296,24 @@ class Detector:
         Function executed in a thread loop to update and send dynamic obstacles.
         """
         # self.shared_lidar_coords_lock.wait_update()
+        if self.shared_lidar_coords is None or self.shared_lidar_coords_lock is None:
+            return
         self.shared_lidar_coords_lock.start_reading()
         lidar_coords = self.shared_lidar_coords[: np.argmax(self.shared_lidar_coords[:, 0] == -1)].copy()
         self.shared_lidar_coords_lock.finish_reading()
 
         self.clusters = self.cluster_obstacles(lidar_coords)
         obstacles = self.estimate_obstacle_properties(self.clusters)
-        self.shared_detector_obstacles_lock.start_writing()
-        self.shared_detector_obstacles.clear()
+        detector_obstacles = self.shared_detector_obstacles
+        obstacles_lock = self.shared_detector_obstacles_lock
+        if detector_obstacles is None or obstacles_lock is None:
+            raise RuntimeError("Detector obstacle shared memory is not initialized")
+        obstacles_lock.start_writing()
+        detector_obstacles.clear()
         for x, y, radius in obstacles:
-            self.shared_detector_obstacles.append(x=x, y=y, radius=radius)
-        self.shared_detector_obstacles_lock.finish_writing()
-        self.shared_detector_obstacles_lock.post_update()
+            detector_obstacles.append(x=x, y=y, radius=radius)
+        obstacles_lock.finish_writing()
+        obstacles_lock.post_update()
 
         logger.debug(f"Generated obstacles: {obstacles}")
 
@@ -312,6 +322,8 @@ class Detector:
         Start the Lidar.
         """
         if self.lidar_port:
+            if self.shared_lidar_data is None or self.shared_lidar_data_lock is None:
+                raise RuntimeError("Detector shared lidar memory is not initialized")
             if self.robot_id == 1:
                 self.lidar = YDLidar(self.shared_lidar_data)
                 self.lidar.set_scan_frequency(10)
@@ -333,7 +345,9 @@ class Detector:
             logger.info("Lidar connected.")
 
             if self.robot_id > 1:
-                res = self.lidar.wait_lidar_comm(self.YDLIDAR_READY_TIMEOUT_MS)
+                if not isinstance(self.lidar, LDLidarDriver):
+                    raise RuntimeError("PAMI detector lidar must be LDLidarDriver")
+                res = self.lidar.wait_lidar_comm(self.LIDAR_READY_TIMEOUT_MS)
                 if not res:
                     logger.error("Error: Lidar not ready.")
                     os._exit(1)

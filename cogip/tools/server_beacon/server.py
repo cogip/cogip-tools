@@ -33,18 +33,15 @@ class Server:
             logger=False,
             engineio_logger=False,
         )
-        self.app = socketio.ASGIApp(self.sio)
+        self.app = socketio.ASGIApp(
+            self.sio,
+            on_startup=self.start,
+            on_shutdown=self.stop,
+        )
         self.sio.register_namespace(namespaces.DashboardNamespace(self))
 
         self.camp = Camp.Colors.blue
         self.table = TableEnum.Game
-
-        for i in range(1, int(os.environ["SERVER_BEACON_MAX_ROBOTS"]) + 1):
-            robot = Robot(self, i)
-            task = asyncio.create_task(robot.run())
-            Server.robots[i] = robot
-            Server.robot_tasks.add(task)
-            task.add_done_callback(Server.robot_tasks.discard)
 
         @self.sio.event
         def connect(sid, environ, auth):
@@ -54,6 +51,29 @@ class Server:
         @self.sio.on("*")
         def catch_all(event, sid, data):
             logger.warning(f"A client tried to send data to namespace / (sid={sid}, event={event})")
+
+    async def start(self) -> None:
+        Server.exiting = False
+        Server.robots = {}
+        Server.robot_tasks = set()
+        for i in range(1, int(os.environ["SERVER_BEACON_MAX_ROBOTS"]) + 1):
+            robot = Robot(self, i)
+            task = asyncio.create_task(robot.run())
+            Server.robots[i] = robot
+            Server.robot_tasks.add(task)
+            task.add_done_callback(Server.robot_tasks.discard)
+
+    async def stop(self) -> None:
+        Server.exiting = True
+        for robot in Server.robots.values():
+            robot.exiting = True
+            robot.sio.reconnection_attempts = -1
+        tasks = list(Server.robot_tasks)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        Server.robot_tasks.clear()
 
     @staticmethod
     def handle_exit(*args, **kwargs):

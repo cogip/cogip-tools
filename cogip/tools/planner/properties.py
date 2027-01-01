@@ -1,4 +1,54 @@
-properties_schema = {
+from typing import TypedDict
+
+
+class IntegerProperty(TypedDict):
+    title: str
+    description: str
+    type: str
+    maximum: int
+    minimum: int
+    default: int
+
+
+class FloatProperty(TypedDict, total=False):
+    title: str
+    description: str
+    type: str
+    maximum: float
+    minimum: float
+    multipleOf: float
+    default: float
+
+
+class BoolProperty(TypedDict):
+    title: str
+    description: str
+    type: str
+    default: bool
+
+
+class PlannerProperties(TypedDict):
+    robot_width: IntegerProperty
+    robot_length: IntegerProperty
+    obstacle_radius: IntegerProperty
+    obstacle_bb_margin: FloatProperty
+    obstacle_bb_vertices: IntegerProperty
+    table_margin: IntegerProperty
+    obstacle_updater_interval: FloatProperty
+    path_refresh_interval: FloatProperty
+    bypass_detector: BoolProperty
+    disable_fixed_obstacles: BoolProperty
+    goap_depth: IntegerProperty
+
+
+class PlannerPropertiesSchema(TypedDict):
+    title: str
+    namespace: str
+    sio_event: str
+    properties: PlannerProperties
+
+
+properties_schema: PlannerPropertiesSchema = {
     "title": "Planner Properties",
     "namespace": "/planner",
     "sio_event": "config_updated",

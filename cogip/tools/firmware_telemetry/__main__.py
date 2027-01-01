@@ -36,8 +36,8 @@ async def main_async(server_url: str, duration: float):
             current_time = time.monotonic() - start_time
             if current_time - last_print_time >= 1.0:
                 last_print_time = current_time
-                print(f"\n[{current_time:.1f}s] Telemetry store ({len(telemetry.store)} entries):")
-                for key_hash, data in telemetry.store.items():
+                print(f"\n[{current_time:.1f}s] Telemetry store ({len(telemetry.data)} entries):")
+                for key_hash, data in telemetry.data.items():
                     print(f"  hash=0x{key_hash:08x} ts={data.timestamp_ms}ms value={data.value}")
 
     except KeyboardInterrupt:
@@ -65,7 +65,7 @@ def main_opt(
         typer.Option(
             "-i",
             "--id",
-            min=1,
+            ge=1,
             help="Robot ID.",
             envvar=["ROBOT_ID"],
         ),

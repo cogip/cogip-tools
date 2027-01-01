@@ -165,7 +165,7 @@ ApplicationWindow {
                 delete configWindows[key];
             });
         }
-    // qmllint enable missing-property
+        // qmllint enable missing-property
     }
 
     function openLoadObstaclesDialog() {

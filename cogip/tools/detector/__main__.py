@@ -25,7 +25,7 @@ def main_opt(
         typer.Option(
             "-i",
             "--robot-id",
-            min=1,
+            ge=1,
             help="Robot ID.",
             envvar=["ROBOT_ID", "DETECTOR_ID"],
         ),
@@ -49,8 +49,8 @@ def main_opt(
     min_distance: Annotated[
         int,
         typer.Option(
-            min=0,
-            max=1000,
+            ge=0,
+            le=1000,
             help="Minimum distance to detect an obstacle (mm)",
             envvar="DETECTOR_MIN_DISTANCE",
         ),
@@ -58,8 +58,8 @@ def main_opt(
     max_distance: Annotated[
         int,
         typer.Option(
-            min=0,
-            max=4000,
+            ge=0,
+            le=4000,
             help="Maximum distance to detect an obstacle (mm)",
             envvar=["COGIP_MAX_DISTANCE", "DETECTOR_MAX_DISTANCE"],
         ),
@@ -67,8 +67,8 @@ def main_opt(
     min_intensity: Annotated[
         int,
         typer.Option(
-            min=0,
-            max=255,
+            ge=0,
+            le=255,
             help="Minimum intensity to detect an obstacle",
             envvar="DETECTOR_MIN_INTENSITY",
         ),
@@ -76,8 +76,8 @@ def main_opt(
     refresh_interval: Annotated[
         float,
         typer.Option(
-            min=-1.0,
-            max=2.0,
+            ge=-1.0,
+            le=2.0,
             help="Interval between each update of the obstacle list (in seconds)",
             envvar="DETECTOR_REFRESH_INTERVAL",
         ),
@@ -85,8 +85,8 @@ def main_opt(
     sensor_delay: Annotated[
         int,
         typer.Option(
-            min=0,
-            max=100,
+            ge=0,
+            le=100,
             help=(
                 "Delay to compensate the delay between sensor data fetch and obstacle positions computation."
                 "Unit is the index of pose current to get in the past"
@@ -97,8 +97,8 @@ def main_opt(
     cluster_min_samples: Annotated[
         int,
         typer.Option(
-            min=1,
-            max=20,
+            ge=1,
+            le=20,
             help="Minimum number of samples to form a cluster",
             envvar="DETECTOR_CLUSTER_MIN_SAMPLES",
         ),
@@ -106,8 +106,8 @@ def main_opt(
     cluster_eps: Annotated[
         float,
         typer.Option(
-            min=1.0,
-            max=100.0,
+            ge=1.0,
+            le=100.0,
             help="Maximum distance between two samples to form a cluster (mm)",
             envvar="DETECTOR_CLUSTER_EPS",
         ),

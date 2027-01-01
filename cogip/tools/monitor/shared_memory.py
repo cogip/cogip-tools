@@ -54,6 +54,8 @@ class SharedMemoryManager(metaclass=Singleton):
         if virtual_planner or virtual_detector:
             self.shared_memory = SharedMemory(f"cogip_{self.robot_id}")
         if virtual_planner:
+            if self.shared_memory is None:
+                raise RuntimeError("Monitor shared memory is not initialized")
             self.shared_pose_current_buffer = self.shared_memory.get_pose_current_buffer()
             self.shared_circle_obstacles = self.shared_memory.get_circle_obstacles()
             self.shared_rectangle_obstacles = self.shared_memory.get_rectangle_obstacles()
@@ -77,6 +79,8 @@ class SharedMemoryManager(metaclass=Singleton):
             self.apply_obstacle_data([], [])
 
         if virtual_detector:
+            if self.shared_memory is None:
+                raise RuntimeError("Monitor shared memory is not initialized")
             self.shared_lidar_data = self.shared_memory.get_lidar_data()
             self.shared_lidar_data_lock = self.shared_memory.get_lock(LockName.LidarData)
             self.shared_monitor_obstacles = self.shared_memory.get_monitor_obstacles()
@@ -107,15 +111,15 @@ class SharedMemoryManager(metaclass=Singleton):
         if self.shared_obstacles_lock is None:
             return
 
-        rectangles: list[dict[str, float]] = []
-        circles: list[dict[str, float]] = []
+        rectangles: list[dict[str, object]] = []
+        circles: list[dict[str, object]] = []
 
         self.shared_obstacles_lock.start_reading()
         try:
             if self.shared_rectangle_obstacles is not None:
                 for rectangle_obstacle in self.shared_rectangle_obstacles:
                     center = rectangle_obstacle.center
-                    rect_data: dict[str, float] = {
+                    rect_data: dict[str, object] = {
                         "x": center.x,
                         "y": center.y,
                         "angle": center.angle,
@@ -130,7 +134,7 @@ class SharedMemoryManager(metaclass=Singleton):
             if self.shared_circle_obstacles is not None:
                 for circle_obstacle in self.shared_circle_obstacles:
                     center = circle_obstacle.center
-                    circle_data: dict[str, float] = {
+                    circle_data: dict[str, object] = {
                         "x": center.x,
                         "y": center.y,
                         "angle": center.angle,

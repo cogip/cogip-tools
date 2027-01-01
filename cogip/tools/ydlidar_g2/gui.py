@@ -35,7 +35,7 @@ class LidarObstacleTracker:
         self.update_interval = update_interval
         self.view_radius = 2500
         self.clusters: list[NDArray] = []
-        self.obstacle_properties: list[tuple[float, float, float, float]] = []
+        self.obstacle_properties: list[tuple[float, float, float]] = []
 
         # Initialize plot and data containers
         self.fig, self.ax = plt.subplots(figsize=(10, 10))
@@ -232,6 +232,8 @@ class LidarObstacleTracker:
 
         # Get mouse position in data coordinates
         x_data, y_data = event.xdata, event.ydata
+        if x_data is None or y_data is None:
+            return
 
         # Calculate zoom factor
         zoom_factor = 1.1 if event.button == "down" else 0.9  # Zoom in/out

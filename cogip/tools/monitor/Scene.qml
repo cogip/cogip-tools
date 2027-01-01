@@ -90,8 +90,8 @@ Item {
 
         var kids = node.children;
         if (kids) {
-            for (var i = 0; i < kids.length; i++) {
-                var res = findNodeByName(kids[i], name);
+            for (let i = 0; i < kids.length; i++) {
+                const res = findNodeByName(kids[i], name);
                 if (res)
                     return res;
             }
@@ -122,16 +122,16 @@ Item {
         function onSignal_lift_changed(liftName, zPos) {
             if (!sceneRoot.liveRobotNode)
                 return;
-            var targetNode = sceneRoot.findNodeByName(sceneRoot.liveRobotNode, liftName);
+            const targetNode = sceneRoot.findNodeByName(sceneRoot.liveRobotNode, liftName);
             if (targetNode) {
                 sceneRoot.animateLift(targetNode, zPos);
             } else {
                 console.warn("Lift node not found: " + liftName);
                 if (sceneRoot.liveRobotNode.children.length > 0) {
-                    var robotNode = sceneRoot.liveRobotNode.children[0];
+                    const robotNode = sceneRoot.liveRobotNode.children[0];
                     console.warn("Root child: " + robotNode.objectName);
                     // Try to find in robot node specifically if liveRobotNode is just a wrapper
-                    var retry = sceneRoot.findNodeByName(robotNode, liftName);
+                    const retry = sceneRoot.findNodeByName(robotNode, liftName);
                     if (retry) {
                         console.info("Found on retry!");
                         sceneRoot.animateLift(retry, zPos);
@@ -142,7 +142,7 @@ Item {
 
         function onSignal_servo_changed(servoName, angle) {
             if (sceneRoot.liveRobotNode) {
-                var targetNode = sceneRoot.findNodeByName(sceneRoot.liveRobotNode, servoName);
+                const targetNode = sceneRoot.findNodeByName(sceneRoot.liveRobotNode, servoName);
                 if (targetNode) {
                     sceneRoot.animateServo(targetNode, angle);
                 } else {
@@ -158,7 +158,7 @@ Item {
             }
 
             if (manualRobot) {
-                var targetNodeManual = sceneRoot.findNodeByName(manualRobot, servoName);
+                const targetNodeManual = sceneRoot.findNodeByName(manualRobot, servoName);
                 if (targetNodeManual) {
                     sceneRoot.animateServo(targetNodeManual, angle);
                 }
@@ -831,7 +831,7 @@ Item {
 
             onPositionChanged: function (mouse) {
                 if (clickCandidate) {
-                    var movement = Math.max(Math.abs(mouse.x - clickPressX), Math.abs(mouse.y - clickPressY));
+                    const movement = Math.max(Math.abs(mouse.x - clickPressX), Math.abs(mouse.y - clickPressY));
                     if (movement > 5) {
                         draggedObject = clickCandidate;
                         if (draggedObject && draggedObject.dragging !== undefined) {
@@ -845,8 +845,8 @@ Item {
                     }
                 }
                 if (draggedObject !== null) {
-                    var dx = mouse.x - lastX;
-                    var dy = mouse.y - lastY;
+                    const dx = mouse.x - lastX;
+                    const dy = mouse.y - lastY;
                     draggedObject.x -= 5 * dy;
                     draggedObject.y -= 5 * dx;
                     lastX = mouse.x;
@@ -1002,7 +1002,7 @@ Item {
             settings: pami4Manual.windowSettings
         }
 
-        ObstacleWindow {
+        Components.ObstacleWindow {
             id: obstacleWindow
 
             parentWindow: view.Window.window
@@ -1091,7 +1091,7 @@ Item {
         }
 
         VideoOutput {
-            id: videoOutput
+            id: pipVideoOutput
 
             anchors.fill: parent
             visible: !view.virtualPlanner && sceneRoot.videoStreamUrl !== ""
@@ -1111,7 +1111,7 @@ Item {
         audioOutput: null
         autoPlay: true
         source: (sceneRoot.showLivePip && !view.virtualPlanner) ? sceneRoot.videoStreamUrl : ""
-        videoOutput: videoOutput
+        videoOutput: pipVideoOutput
     }
 
     View3D {

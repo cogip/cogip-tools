@@ -11,6 +11,9 @@ from cogip.cpp.libraries.shared_memory import LockName, SharedMemory
 from cogip.utils.logger import Logger
 from .avoidance import Avoidance, AvoidanceStrategy
 
+MIN_DIST_XY = 20  # Minimum distance in XY plane (mm) to consider pose order far enough
+MIN_DIST_ANGLE = 5  # Minimum angular distance (degrees) to consider pose order far enough
+
 
 def avoidance_process(robot_id: int):
     logger = Logger("cogip-avoidance", enable_cpp=False)
@@ -74,8 +77,10 @@ def avoidance_process(robot_id: int):
         if last_pose_current:
             # Check if pose order is far enough from current pose
             dist_xy = math.dist((pose_current.x, pose_current.y), (pose_order.x, pose_order.y))
-            dist_angle = abs(pose_current.O - pose_order.O)
-            if dist_xy < 20 and dist_angle < 5:
+            dist_angle = None
+            if pose_current.O is not None and pose_order.O is not None:
+                dist_angle = abs(pose_current.O - pose_order.O)
+            if dist_xy < MIN_DIST_XY and dist_angle is not None and dist_angle < MIN_DIST_ANGLE:
                 logger.debug(
                     "Avoidance: Skip path update "
                     f"(pose current and order too close: {dist_xy:0.2f}mm {dist_angle:0.2f}°)"
@@ -88,7 +93,7 @@ def avoidance_process(robot_id: int):
                     (pose_current.x, pose_current.y),
                     (last_pose_current.x, last_pose_current.y),
                 )
-            ) < 20:
+            ) < MIN_DIST_XY:
                 logger.debug(f"Avoidance: Skip path update (current pose too close: {dist:0.2f}mm)")
                 continue
 
@@ -161,14 +166,16 @@ def avoidance_process(robot_id: int):
         if len(path) >= 2 and last_emitted_pose_order:
             dist_xy = math.dist((last_emitted_pose_order.x, last_emitted_pose_order.y), (path[1].x, path[1].y))
             if not path[1].bypass_final_orientation:
-                dist_angle = abs(path[1].O - last_emitted_pose_order.O)
-                if dist_xy < 20 and dist_angle < 5:
+                dist_angle = None
+                if path[1].O is not None and last_emitted_pose_order.O is not None:
+                    dist_angle = abs(path[1].O - last_emitted_pose_order.O)
+                if dist_xy < MIN_DIST_XY and dist_angle is not None and dist_angle < MIN_DIST_ANGLE:
                     logger.debug(
                         f"Avoidance: Skip path update (new pose order too close: {dist_xy:0.2f}/{dist_angle:0.2f})"
                     )
                     continue
             else:
-                if dist_xy < 20:
+                if dist_xy < MIN_DIST_XY:
                     logger.debug(f"Avoidance: Skip path update (new pose order too close: {dist_xy:0.2f})")
                     continue
 

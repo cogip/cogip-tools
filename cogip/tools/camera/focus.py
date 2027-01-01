@@ -15,7 +15,7 @@ def cmd_focus(
         typer.Option(
             "-i",
             "--id",
-            min=0,
+            ge=0,
             help="Robot ID.",
             envvar=["ROBOT_ID", "CAMERA_ID"],
         ),
@@ -26,14 +26,14 @@ def cmd_focus(
             help="Name of the camera",
             envvar="CAMERA_NAME",
         ),
-    ] = CameraName.rpicam.name,
+    ] = CameraName.rpicam,
     camera_codec: Annotated[
         VideoCodec,
         typer.Option(
             help="Camera video codec",
             envvar="CAMERA_CODEC",
         ),
-    ] = VideoCodec.yuyv.name,
+    ] = VideoCodec.yuyv,
     camera_width: Annotated[
         int,
         typer.Option(

@@ -1,9 +1,7 @@
-import asyncio
 from typing import TYPE_CHECKING
 
 from cogip import models
 from cogip.cpp.libraries.models import MotionDirection
-from cogip.tools.planner import actuators
 from cogip.tools.planner.actions.action import Action
 from cogip.tools.planner.actions.strategy import Strategy
 from cogip.tools.planner.pose import Pose
@@ -100,11 +98,6 @@ class ParkingAction(Action):
 
     async def after_pose(self):
         self.logger.info(f"{self.name}: after_pose")
-        await actuators.front_arms_open(self.planner)
-        duration = await actuators.back_arms_open(self.planner)
-        await asyncio.sleep(duration)
-        await actuators.front_grips_open(self.planner)
-        await actuators.back_grips_open(self.planner)
 
     async def after_action(self):
         self.strategy.clear()

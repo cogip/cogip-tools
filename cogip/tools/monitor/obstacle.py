@@ -85,7 +85,9 @@ class ObstacleWindowSettings(QObject):
     def _get_int(self, key: str) -> int:
         value = self._settings.value(key, -1)
         try:
-            return int(value)
+            if isinstance(value, str | bytes | bytearray | int | float):
+                return int(value)
+            return -1
         except (TypeError, ValueError):
             return -1
 

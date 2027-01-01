@@ -4,6 +4,7 @@ from typing import Annotated
 import typer
 
 from cogip.scservo_async_sdk import SCServo, SCServoDriver
+from .common import get_servo_context
 
 
 async def torque(
@@ -11,9 +12,7 @@ async def torque(
     id: int,
     enable: bool,
 ):
-    ctx_dict = ctx.ensure_object(dict)
-    port = ctx_dict.get("port")
-    baud_rate = ctx_dict.get("baud_rate")
+    port, baud_rate = get_servo_context(ctx)
 
     async with SCServoDriver(str(port), baud_rate) as driver:
         # Defaults to big endian as per our previous discovery for SC series

@@ -93,7 +93,7 @@ class TelemetryView(QWidget):
 
         # Create plots from config
         for plot_config in self._config.plots:
-            plot = self._graph_layout.addPlot(
+            plot = self._graph_layout.addPlot(  # ty: ignore[missing-attribute]
                 row=plot_config.row,
                 col=plot_config.col,
                 rowspan=plot_config.rowspan,
@@ -144,7 +144,7 @@ class TelemetryView(QWidget):
         self._colors.clear()
 
         # Clear the graphics layout and rebuild
-        self._graph_layout.clear()
+        self._graph_layout.clear()  # ty: ignore[missing-attribute]
         self._build_plots()
 
     def _assign_colors(self) -> None:

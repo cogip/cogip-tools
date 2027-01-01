@@ -68,7 +68,7 @@ class CustomProgressTracker:
         self,
         description: str,
         total: float = 100,
-        **fields: float,
+        **fields: Any,
     ) -> None:
         """
         Start the progress display.
@@ -90,7 +90,7 @@ class CustomProgressTracker:
         *,
         completed: float | None = None,
         description: str | None = None,
-        **fields: float,
+        **fields: Any,
     ) -> None:
         """
         Update progress state.
@@ -213,9 +213,10 @@ class ConsoleUI(Console):
         """Display a warning message."""
         self.print(f"[warning]\u26a0 {message}[/]")
 
-    def show_error(self, message: str) -> None:
+    def show_error(self, message: str | None) -> None:
         """Display an error message."""
-        self.print(f"[error]\u2717 {message}[/]")
+        if message is not None:
+            self.print(f"[error]\u2717 {message}[/]")
 
     def show_info(self, message: str) -> None:
         """Display an info message."""

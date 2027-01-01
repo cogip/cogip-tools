@@ -16,6 +16,8 @@ class RobotOrder:
             mat.setProperty("baseColor", QColor(144, 238, 144, 150))  # RGBA: light green
 
         self.node = self.root.findChild(QObject, "Robot")
+        if self.node is None:
+            raise RuntimeError("Robot order node is not initialized")
         self.models = [m for m in self.node.children() if m.metaObject().className() == "QQuick3DModel"]
         for model in self.models:
             model.setObjectName(f"robot_order_{model.objectName()}")
@@ -26,4 +28,4 @@ class RobotOrder:
         """
         self.root.setProperty("x", order.x)
         self.root.setProperty("y", order.y)
-        self.root.setProperty("eulerRotation", QVector3D(0, 0, order.O))
+        self.root.setProperty("eulerRotation", QVector3D(0, 0, order.O or 0.0))

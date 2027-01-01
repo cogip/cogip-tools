@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import AnyHttpUrl, Field, FilePath
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -9,15 +10,17 @@ from .codecs import VideoCodec
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="beaconcam_")
 
-    socketio_server_url: AnyHttpUrl = Field(
-        "http://localhost:8090",
-        description="Socket.IO Server URL",
-        alias="cogip_socketio_server_url",
-    )
-    camera_device: Path = Field(
-        default="/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._USB_2.0_Camera_SN0001-video-index0",
-        description="Camera device",
-    )
+    socketio_server_url: Annotated[
+        AnyHttpUrl,
+        Field(
+            description="Socket.IO Server URL",
+            alias="cogip_socketio_server_url",
+        ),
+    ] = AnyHttpUrl("http://localhost:8090")
+    camera_device: Annotated[
+        Path,
+        Field(description="Camera device"),
+    ] = Path("/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._USB_2.0_Camera_SN0001-video-index0")
     camera_width: int = Field(
         default=640,
         description="Camera frame width",
